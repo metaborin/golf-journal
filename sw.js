@@ -1,0 +1,59 @@
+'use strict';
+// このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
+const shellPrefix='mgj-kishigawa-shell-';
+const shell=shellPrefix+'1';
+const movies='mgj-kishigawa-movies-1';
+const base=self.registration.scope;
+const absolute=s=>new URL(s,base).href;
+const core=['./','index.html','style.css','app.js','journal.js','offline.js','course.js','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/cover.webp'];
+for(let i=1;i<=18;i++){
+  for(const prefix of ['h','p'])core.push('art/'+prefix+String(i).padStart(2,'0')+'.webp');
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(shell);
+  await cache.addAll(core.map(s=>new Request(absolute(s),{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(n=>n.startsWith(shellPrefix)&&n!==shell).map(n=>caches.delete(n)));
+  await self.clients.claim();
+})()));
+async function serveVideo(request){
+  const hit=await (await caches.open(movies)).match(request.url);
+  if(!hit)return fetch(request);
+  const range=request.headers.get('range');
+  if(!range)return hit;
+  const blob=await hit.blob();
+  const size=blob.size;
+  const m=/^bytes=(\d*)-(\d*)$/i.exec(range);
+  if(!m||(!m[1]&&!m[2]))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+  const end=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
+  if(start>end||start>=size)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(blob.slice(start,end+1,'video/mp4'),{status:206,headers:{
+    'Content-Type':'video/mp4','Accept-Ranges':'bytes',
+    'Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+size
+  }});
+}
+async function serveStatic(request){
+  const cache=await caches.open(shell);
+  const key=request.mode==='navigate'?absolute('./'):request.url;
+  const hit=await cache.match(key);
+  if(hit&&!key.endsWith('posts.json'))return hit;
+  try{
+    const res=await fetch(request);
+    if(!res.ok&&hit)return hit;
+    if(key.endsWith('posts.json')&&res.ok)await cache.put(key,res.clone());
+    return res;
+  }catch(error){
+    if(hit)return hit;
+    throw error;
+  }
+}
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET'||!req.url.startsWith(base))return;
+  if(req.url.endsWith('.mp4'))event.respondWith(serveVideo(req));
+  else if(core.some(s=>req.url===absolute(s))||req.mode==='navigate')event.respondWith(serveStatic(req));
+});

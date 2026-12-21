@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#124637">
+  <meta name="description" content="貴志川ゴルフ倶楽部、白ティー全18ホールのショート動画。冬の飛距離に合わせた攻略、スコア記録と練習ノート。">
+  <meta property="og:title" content="貴志川ゴルフ倶楽部の18ホール攻略｜わたしのゴルフ手帖">
+  <meta property="og:description" content="白ティーの狙いどころを、1ホール約25秒で。日本語の音声と字幕付き。">
+  <meta property="og:image" content="https://metaborin.github.io/golf-journal/art/cover.webp">
+  <meta property="og:type" content="website">
+  <title>貴志川ゴルフ倶楽部｜わたしのゴルフ手帖</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="art/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="art/cover.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="course.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="journal.js" defer></script>
+  <script src="offline.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#course"><img alt="" src="mark.svg" width="42" height="42"><span>わたしのゴルフ手帖</span></a>
+  <nav aria-label="メイン">
+    <a href="#course" aria-current="page">コース攻略</a>
+    <a href="#score">スコア記録</a>
+    <a href="#journal">ゴルフノート</a>
+    <a href="#bag">クラブ</a>
+  </nav>
+  <button type="button" class="outline download" id="openSave"><i data-icon="down"></i><span id="saveLabel">オフライン保存</span></button>
+</div></header>
+<main class="wrap">
+ <section id="course" class="view">
+  <div class="hero">
+    <div class="kicker"><span class="dash"></span>WAKAYAMA<span class="sl">/</span>和歌山県 紀の川市</div>
+    <h1>貴志川ゴルフ倶楽部</h1>
+    <div class="specs"><span><b></b>白ティー</span><span>6,097 Y</span><span>PAR 72</span><span>18 HOLES</span></div>
+    <div class="actions">
+      <button id="playAll" class="button cream"><i data-icon="play"></i>1番から連続再生</button>
+      <button id="playIn" class="quiet">10番から再生<i data-icon="next"></i></button>
+    </div>
+  </div>
+  <div class="section-head" id="library">
+    <div><div class="eyebrow">HOLE GUIDE</div><h2>ホール別攻略</h2></div>
+    <div class="switches">
+      <div class="toggle" aria-label="コースを選択" role="group">
+       <button aria-pressed="true" data-nine="0">OUT <span>1–9</span></button>
+       <button aria-pressed="false" data-nine="1">IN <span>10–18</span></button>
+      </div>
+      <div class="modes" role="group" aria-label="表示方法">
+       <button aria-label="カード表示" title="カード表示" aria-pressed="true" id="grid"><i data-icon="grid"></i></button>
+       <button aria-label="一覧表示" title="一覧表示" aria-pressed="false" id="list"><i data-icon="list"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="library-note" id="summary">冬のドライバーは210〜220Yを想定。ダフリに備え、次を打ちやすい場所に刻むプランです。</div>
+  <div id="holeCards" class="cards"></div>
+  <noscript>動画と記録機能を利用するにはJavaScriptを有効にしてください。<a href="media/kishigawa-01.mp4">1番の動画を開く</a></noscript>
+  <div class="end-nine"><span id="total"></span><button class="outline" id="otherNine"></button></div>
+  <aside class="field"><div>
+    <div class="eyebrow">FIELD NOTES</div>
+    <h2>アイアンで手前を叩きそうなとき</h2>
+    <p>まず足場を見る。傾斜や薄い芝からバンカーを越えるのが難しければ、平らな場所に刻む。花道が開いていて芝が短いなら、パターで転がす選択も。</p>
+    <a href="#journal" class="more">練習メモを読む<i data-icon="next"></i></a>
+  </div><div class="field-links">
+    <a href="#score"><i data-icon="edit"></i>スコアを記録<i data-icon="next"></i></a>
+    <a href="#bag"><i data-icon="flag"></i>クラブの飛距離<i data-icon="next"></i></a>
+    <a target="_blank" rel="noopener" href="https://metaborin.github.io/golf-practice-pwa/"><i data-icon="book"></i>わたしのゴルフ練習帳<i data-icon="ext"></i></a>
+  </div></aside>
+  <details class="about"><summary>距離の見方と出典</summary>
+   <p>白ティーの距離・パー・HDCPと地形の確認には<a target="_blank" rel="noopener" href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout">PGM公式コースガイド</a>を使用。OUTは2,945Y、INは3,152Y。攻略案は個人向けです。各ホールの図は位置関係を示す独自の模式図で、地形やOB境界の実測図ではありません。表紙はイメージイラストです。</p>
+   <p>1Wの210〜220Yはランを含む想定です。残り距離の例は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。音声は日本語の合成音声です。</p>
+  </details>
+ </section>
+ <section class="view sub" id="score" hidden>
+  <div class="eyebrow">SCORECARD</div><h1>スコア記録</h1>
+  <p class="lead">貴志川ゴルフ倶楽部　白ティー・PAR 72</p>
+  <div class="toolrow"><label>ラウンド日<input type="date" id="roundDate"></label><label>過去の記録<select id="pastRounds"><option>日付を選択</option></select></label></div>
+  <div id="tally"></div>
+  <p class="help">打数はパットを含む総打数。ダフリが出たホールはチェックを入れて振り返れます。</p>
+  <div id="tables"></div>
+  <label class="stack">ラウンドを振り返る<textarea rows="3" id="reflection" placeholder="ライや残り距離、次はどう打つか"></textarea></label>
+  <div class="end-nine"><span class="help">このブラウザに自動保存</span><button class="outline" id="export"><i data-icon="down"></i>CSV保存</button></div>
+ </section>
+ <section class="view sub" id="journal" hidden>
+  <div class="eyebrow">GOLF JOURNAL</div><h1>ゴルフノート</h1>
+  <p class="lead">ラウンドの作戦、練習のテーマ、道具選びの記録。</p>
+  <div id="posts"></div>
+  <a class="more" href="https://metaborin.github.io/golf-practice-pwa/" target="_blank" rel="noopener">動画で復習する「わたしのゴルフ練習帳」<i data-icon="ext"></i></a>
+  <div class="writing"><h2>自分用メモ</h2>
+   <p class="help">下書きはこのブラウザだけに保存されます。サイトには自動で公開されません。</p>
+   <form id="noteForm">
+    <div class="toolrow"><label>日付<input required type="date" id="noteDate"></label><label>分類<select id="kind"><option>練習</option><option>ラウンド</option><option>クラブ</option><option>その他</option></select></label></div>
+    <label class="stack">タイトル<input required id="noteTitle" maxlength="90" placeholder="例　左足下がりからのアプローチ"></label>
+    <label class="stack">本文<textarea required id="bodyText" rows="4" maxlength="5000" placeholder="試したこと、結果、次に意識したいこと"></textarea></label>
+    <div class="inline"><button type="submit" class="button" id="writeButton">メモを保存</button><button type="button" class="outline" hidden id="cancelEdit">編集をやめる</button></div>
+   </form>
+   <div id="myNotes"></div>
+   <details class="about"><summary>サイトに記事を掲載するには</summary><p>公開したいメモの「掲載用にコピー」を押し、<a href="https://github.com/metaborin/golf-journal/edit/main/posts.json" target="_blank" rel="noopener">GitHubで記事を編集</a>。先頭の <code>[</code> のすぐ後ろに貼り付け、変更をコミットするとサイトに反映されます。リポジトリへの書き込み権限が必要です。個人情報が入っていないか公開前に確認してください。</p></details>
+  </div>
+ </section>
+ <section class="view sub" id="bag" hidden>
+  <div class="eyebrow">IN THE BAG</div><h1>クラブ別の飛距離</h1>
+  <p class="lead">冬の1Wはラン込みで210〜220Yを想定。谷や砂を越すときは、キャリーの欄を確認。</p>
+  <div id="clubs"></div>
+  <button class="outline" id="clubAdd">＋ クラブを追加</button>
+  <p class="help">単位はヤード。範囲でも入力できます。編集内容はこのブラウザに自動保存されます。攻略動画の前提は変わりません。</p>
+ </section>
+ <section id="backup" hidden><div class="end-nine"><span class="help">端末やブラウザを変える前に、記録の控えを保存してください。</span>
+  <div class="inline"><button class="outline" id="backupSave">記録を書き出す</button><button class="outline" id="backupOpen">読み込む</button><input id="backupFile" type="file" hidden accept="application/json,.json"></div>
+ </div></section>
+</main>
+<footer class="wrap"><span>わたしのゴルフ手帖　/　個人のゴルフ記録</span>
+ <a href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout" target="_blank" rel="noopener">公式コースガイド<i data-icon="ext"></i></a>
+ <a href="https://github.com/metaborin/golf-journal" target="_blank" rel="noopener">GitHub<i data-icon="ext"></i></a>
+</footer>
+<dialog id="player" aria-labelledby="movieName">
+ <div class="playerTop"><span id="movieName"></span><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
+ <div class="playerScroll">
+  <div class="screen" id="screen">
+   <video id="movie" playsinline controls preload="none" aria-label="ホール攻略動画"></video>
+   <div class="controls" id="mediaControls" hidden>
+    <button id="pause" aria-label="再生"><i data-icon="play"></i></button>
+    <input id="seek" type="range" min="0" max="30" step="0.05" value="0" aria-label="再生位置">
+    <span id="clock">0:00</span>
+    <button id="rate" aria-label="再生速度を変更">1×</button>
+    <button id="mute" aria-label="消音"><i data-icon="sound"></i></button>
+    <button id="expand" aria-label="全画面"><i data-icon="full"></i></button>
+   </div>
+  </div>
+  <div class="info">
+   <div class="eyebrow" id="meta"></div><h2 id="movieTitle"></h2>
+   <p class="plan" id="plan"></p>
+   <div class="chapters" id="chapters"></div>
+   <p id="detail"></p>
+   <div class="inline"><a class="more" id="direct" download><i data-icon="down"></i>MP4保存</a><button class="more" id="link"><i data-icon="share"></i>リンクをコピー</button></div>
+   <p class="help">図は縮尺不同。距離と安全は必ず現地で確認してください。</p>
+  </div>
+ </div>
+ <div class="transport"><button id="previous" class="outline"><i data-icon="prev"></i>前へ</button><label><input type="checkbox" id="autoplay"> 連続再生</label><button id="next" class="button">次へ<i data-icon="next"></i></button></div>
+</dialog>
+<dialog id="save" aria-labelledby="saveTitle">
+ <div class="playerTop"><h2 id="saveTitle">オフライン保存</h2><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
+ <div class="saveContents">
+  <p>貴志川の攻略動画18本をこのブラウザに保存します。通信のよい場所で、完了までページを開いてください。</p>
+  <progress max="18" value="0" id="progress"></progress>
+  <p id="status" role="status"></p>
+  <div class="inline"><button class="button" id="saveAll">18本を保存</button><button class="outline" id="removeVideos" hidden>動画を削除</button></div>
+  <p class="help">端末の空き容量が減ると保存内容が消えることがあります。出発前に同じブラウザで再生をご確認ください。外部リンクの利用には通信が必要です。</p>
+ </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

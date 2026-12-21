@@ -1,0 +1,16 @@
+{
+  "name": "わたしのゴルフ手帖",
+  "short_name": "ゴルフ手帖",
+  "description": "貴志川の18ホール攻略動画、スコア、練習とクラブの記録。",
+  "lang":"ja",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#faf9f2",
+  "theme_color":"#124637",
+  "icons":[
+    {"src":"art/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"art/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
