@@ -1,7 +1,7 @@
 'use strict';
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-kishigawa-shell-';
-const shell=shellPrefix+'1';
+const shell=shellPrefix+'2';
 const movies='mgj-kishigawa-movies-1';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
@@ -20,7 +20,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 async function serveVideo(request){
-  const hit=await (await caches.open(movies)).match(request.url);
+  const hit=await (await caches.open(movies)).match(request.url,{ignoreSearch:!new URL(request.url).search});
   if(!hit)return fetch(request);
   const range=request.headers.get('range');
   if(!range)return hit;
@@ -54,6 +54,6 @@ async function serveStatic(request){
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base))return;
-  if(req.url.endsWith('.mp4'))event.respondWith(serveVideo(req));
+  if(new URL(req.url).pathname.endsWith('.mp4'))event.respondWith(serveVideo(req));
   else if(core.some(s=>req.url===absolute(s))||req.mode==='navigate')event.respondWith(serveStatic(req));
 });

@@ -41,6 +41,9 @@ $('saveAll').onclick=async()=>{
       if(body.size!==h.size)throw Error('incomplete');
       await cache.put(url(h),new Response(body,{headers:{'Content-Type':'video/mp4','Content-Length':String(h.size),'Accept-Ranges':'bytes'}}));
       stored.add(h.n);
+      // Remove an older copy only after the replacement is available.
+      const obsolete=(await cache.keys()).filter(k=>k.url!==url(h)&&new URL(k.url).pathname===new URL(url(h)).pathname);
+      for(const k of obsolete)await cache.delete(k);
       if(controller.signal.aborted)break;
     }
     if(stored.size===18)toast('全18本を保存しました');

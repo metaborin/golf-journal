@@ -299,3 +299,8 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 @media(max-width:720px){.screen video{max-height:58dvh}}
 @media(max-width:365px){.controls{gap:0;padding:0 4px}}
 @media(max-height:520px) and (orientation:landscape){#player .screen video{max-height:calc(100dvh - 160px)}.controls{gap:0;padding:0 2px}.controls button{width:34px}#rate{width:40px}}
+.rowplan{display:none;font-size:14px;line-height:1.65;color:#476553}
+.rows .rowplan{display:block}
+.ironNote{border-left:3px solid #718c53;background:#eaf0e3;color:#1c4936;font-size:14px;line-height:1.8;padding:12px 15px;margin:14px 0}
+.ironNote strong{font-size:13px}
+@media(max-width:565px){.rowplan{font-size:12px}.rows .hole{grid-template-columns:70px 1fr 9px;gap:9px}}

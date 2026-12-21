@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const num = n => String(n).padStart(2,'0');
-const videoFile = n => 'media/kishigawa-' + num(n) + '.mp4';
+const videoFile = n => 'media/kishigawa-' + num(n) + '.mp4?v=' + holes[n-1].size;
 const iconPaths = {
   pause:'<path d="M7 5v14M17 5v14" stroke-width="5" stroke-linecap="butt"/>',
   sound:'<path d="M3 9h4l5-5v16l-5-5H3zm13-2q5 5 0 10m3-13q8 8 0 16"/>',
@@ -63,7 +63,7 @@ function showCards(){
      <span class="no">${num(h.n)}</span><span class="play">${icon('play')}</span>
      <span class="duration">0:${num(Math.round(h.duration))}</span></span>
      <span class="card-text"><span class="card-meta"><span class="index">H${num(h.n)}</span>PAR ${h.par}<i></i>${h.yards} Y</span>
-     <span class="card-title">${h.name}</span></span>
+     <span class="card-title">${h.name}</span><span class="rowplan">${h.plan}</span></span>
     </button>`).join('');
   $('total').textContent=section+'　'+(nine?'3,152':'2,945')+' Y　PAR 36';
   $('otherNine').innerHTML=(nine?'OUT 1–9番へ':'IN 10–18番へ')+icon('next');
@@ -107,6 +107,7 @@ function openHole(n,continuous=false,play=true,route=false){
   $('meta').textContent='HOLE '+num(n)+'　PAR '+h.par+'　'+h.yards+' Y　白ティー';
   $('plan').textContent=h.plan;
   $('detail').textContent=h.note;
+  $('iron').textContent=ironTips[n-1];
   $('chapters').innerHTML=h.steps.map(([k,a,b],i)=>`
     <button data-step="${i+1}"><b>0:${num(Math.floor(h.starts[i+1]))}</b><span>${k}<small>${a}<br>${b}</small></span></button>`).join('');
   $('seek').max=h.duration;
@@ -182,6 +183,26 @@ function routePage(){
   $('backup').hidden=id==='course';
   if(!wasPlayer)window.scrollTo(0,0);
 }
+const ironTips=[
+  '145〜155Yを打つ前に、ボールが芝に沈んでいないか確認。沈んでいたら花道に目標を変える。',
+  '手前に入ると谷や右手前の砂に届く。芯に当たったときだけ越せる番手は避ける。',
+  '2打目を打つ前に、3打目で普段の振り幅を使える距離を決める。短い半端な距離を残さない。',
+  '上りのライから長いアイアンで届かせようと力まない。約100Yの刻みを選べるのがこのホールの余裕。',
+  '平らな場所に置けたら、3打目はいつもの振り幅で。ピンが手前でも砂ぎりぎりを狙わない。',
+  '刻んだ後に左足上がりが残ったら、素振りで芝に触れる位置を確認してから構える。',
+  '短い距離でも、途中で緩めて合わせにいかない。普段110Yを打つ振り幅を先に決める。',
+  '2打目は足場の傾きと芝の薄さを確認。砂がかかるピンへ直接向けず、入り口に目標を置く。',
+  'ラフから出すときは、長いアイアンで距離まで取り戻そうとせず、次を打ちやすい場所へ。',
+  '上りで手前の砂が効く。普段のキャリーで余裕がなければ、バンカーの手前に目標を置き直す。',
+  '2打目で長い番手が必要なら、手前を叩いた球がどこまで行くかも考えて、右の花道を使う。',
+  '3打目は砂の手前ぎりぎりまで進めず、4打目でいつものウェッジの振り幅を使える位置に止める。',
+  '170Y以上残り、足元が傾いていれば、左手前の平らな場所を次の目標にする。',
+  '谷を越したくても球を上げようとせず、いつもの振り幅で届くクラブを選ぶ。',
+  '木がかかるときは、無理に球を低く抑えず、次に普通の構えで振れる位置に出す。',
+  '残り約100Yの上り。手前の砂までの距離を確認し、強振しなくてよい番手を選ぶ。',
+  '手前に外して花道が使えるなら、ウェッジで上げる前にパターで転がせるかを見る。',
+  '疲れる終盤は、2打目で飛ばしすぎず平らな場所へ。手前の砂越えが不安なら4打で乗せる。'
+];
 let speed=1;
 function togglePlayback(){
   if(movie.paused)tryPlay();else movie.pause();
