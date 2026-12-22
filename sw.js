@@ -1,11 +1,11 @@
 'use strict';
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-kishigawa-shell-';
-const shell=shellPrefix+'4';
+const shell=shellPrefix+'5';
 const movies='mgj-kishigawa-movies-1';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
-const core=['./','index.html','style.css?v=4','app.js?v=4','journal.js','offline.js?v=4','pwa.js','course.js?v=4','terrain.js?v=4','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
+const core=['./','index.html','style.css?v=4','app.js?v=4','journal.js','offline.js?v=4','pwa.js','course.js?v=5','terrain.js?v=4','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
 for(let i=1;i<=18;i++){
   const number=String(i).padStart(2,'0');
   core.push('art/h'+number+'.webp','art/p'+number+'.webp?v=4');
