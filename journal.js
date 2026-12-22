@@ -1,9 +1,37 @@
 'use strict';
-(function(){
+const notebook=(()=>{
 const today=()=>{const d=new Date();return [d.getFullYear(),num(d.getMonth()+1),num(d.getDate())].join('-')};
 const empty=()=>({rounds:{},notes:[],clubs:['1W','3W','5W','UT','5I','6I','7I','8I','9I','PW','AW','SW'].map((name,i)=>[name,'',i?'':'210〜220'])});
 let data=read('records',empty());
-let day=today(),editing=null;
+let day=today(),editing=null,rounds={},pendingHole=0;
+function recordsFor(id){
+  if(id===primaryCourse)return data.rounds;
+  data.otherRounds??={};
+  return data.otherRounds[id]??={};
+}
+function greenText(n){
+  if(course.personal)return course.holes[n-1].memo||'';
+  return data.greens?.[course.id]?.[n]||'';
+}
+function setGreenText(n,note){
+  if(course.personal)course.holes[n-1].memo=note;
+  else{
+    data.greens??={};data.greens[course.id]??={};
+    if(note)data.greens[course.id][n]=note;
+    else delete data.greens[course.id][n];
+  }
+  persist();
+}
+function savePersonal(entry,remove=false){
+  const list=data.personal||[],prev=list.findIndex(c=>c.id===entry.id);
+  const next=remove?list.filter(c=>c.id!==entry.id):prev===-1?[...list,entry]:list.map(c=>c.id===entry.id?entry:c);
+  const updated={...data,personal:next};
+  if(remove&&data.otherRounds){
+    updated.otherRounds={...data.otherRounds};delete updated.otherRounds[entry.id];
+  }
+  if(!save('records',updated))return false;
+  data=updated;return true;
+}
 $('roundDate').value=$('noteDate').value=day;
 function persist(){return save('records',data)}
 function totals(round,from=0,to=18){
@@ -14,42 +42,44 @@ function totals(round,from=0,to=18){
   const par=arr.reduce((s,r,i)=>s+(r[0]===null?0:holes[from+i].par),0);
   const putts=arr.reduce((s,r)=>s+(r[1]??0),0);
   const errors=arr.filter(r=>r[2]).length;
-  return {played,sum,par,putts,errors};
+  const parKnown=arr.every((r,i)=>r[0]===null||!!holes[from+i].par);
+  return {played,sum,par,putts,errors,parKnown};
 }
 function drawScorecard(){
   $('tables').innerHTML=[0,1].map(nine=>`
     <table><caption>${nine?'IN　10–18':'OUT　1–9'}</caption>
     <thead><tr><th>H</th><th>Y</th><th>PAR</th><th>打数</th><th>パット</th><th>ダフリ</th></tr></thead>
     <tbody>${holes.slice(nine*9,nine*9+9).map(h=>`<tr>
-      <td><button class="scorebtn" data-play="${h.n}" title="${h.n}番の動画を開く">${h.n}</button></td><td>${h.yards}</td><td>${h.par}</td>
+      <td><button class="scorebtn" data-play="${h.n}" aria-label="${h.n}番のホール情報を開く" title="${h.n}番のホール情報を開く">${h.n}</button></td><td>${h.yards??'—'}</td><td>${h.par??'—'}</td>
       ${['打数','パット','ダフリ'].map((label,k)=>`<td><input data-row="${h.n-1}" data-col="${k}" aria-label="${h.n}番 ${label}" ${k===2?'type="checkbox"':'type="number" inputmode="numeric" step="1" max="99" min="'+(k===0?'1':'0')+'"'}></td>`).join('')}
     </tr>`).join('')}</tbody>
     <tfoot id="half${nine}"></tfoot></table>`).join('');
-  $('tables').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>openHole(Number(b.dataset.play)));
+  $('tables').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>openHole(Number(b.dataset.play),false,false,false,'green'));
 }
 function newRound(){return {rows:Array.from({length:18},()=>[null,null,false]),reflection:''}}
 function updatePast(){
   $('pastRounds').replaceChildren(new Option('日付を選択',''));
-  Object.keys(data.rounds).sort().reverse().forEach(date=>{
-    const t=totals(data.rounds[date]);
+  Object.keys(rounds).sort().reverse().forEach(date=>{
+    const t=totals(rounds[date]);
     $('pastRounds').add(new Option(date+'　'+(t.played===18?t.sum:t.played+'H'),date));
   });
-  $('pastRounds').value=data.rounds[day]?day:'';
+  $('pastRounds').value=rounds[day]?day:'';
 }
 function showTotals(){
-  const round=data.rounds[day]||newRound();
+  const round=rounds[day]||newRound();
   const t=totals(round);
-  const values=[['入力済み',t.played+'/18'],['打数',t.sum||'–'],['対パー',t.played?(t.sum===t.par?'E':(t.sum>t.par?'+':'')+(t.sum-t.par)):'–'],['パット',t.putts],['ダフリ',t.errors+'H']];
+  const values=[['入力済み',t.played+'/18'],['打数',t.sum||'–'],['対パー',t.played&&t.parKnown?(t.sum===t.par?'E':(t.sum>t.par?'+':'')+(t.sum-t.par)):'–'],['パット',t.putts],['ダフリ',t.errors+'H']];
   $('tally').innerHTML=values.map(([k,v])=>'<div><strong>'+v+'</strong>'+k+'</div>').join('');
   [0,1].forEach(i=>{
     const v=totals(round,i*9,i*9+9);
-    $('half'+i).innerHTML='<tr><td>計</td><td>'+(i?'3,152':'2,945')+'</td><td>36</td><td>'+(v.sum||'–')+'</td><td>'+v.putts+'</td><td>'+v.errors+'</td></tr>';
+    const half=holes.slice(i*9,i*9+9);
+    $('half'+i).innerHTML='<tr><td>計</td><td>'+yardsText(half)+'</td><td>'+parText(half)+'</td><td>'+(v.sum||'–')+'</td><td>'+v.putts+'</td><td>'+v.errors+'</td></tr>';
   });
   updatePast();
 }
 function loadRound(date){
   day=date||today();$('roundDate').value=day;
-  const round=data.rounds[day]||newRound();
+  const round=rounds[day]||newRound();
   document.querySelectorAll('[data-row]').forEach(input=>{
     const value=round.rows[input.dataset.row][input.dataset.col];
     if(input.type==='checkbox')input.checked=value;else input.value=value??'';
@@ -72,8 +102,8 @@ function storeRound(){
       else round.rows[i][k]=input.valueAsNumber;
     }
   });
-  if(!round.reflection&&round.rows.every(r=>r[0]===null&&r[1]===null&&!r[2]))delete data.rounds[day];
-  else data.rounds[day]=round;
+  if(!round.reflection&&round.rows.every(r=>r[0]===null&&r[1]===null&&!r[2]))delete rounds[day];
+  else rounds[day]=round;
   showTotals();persist();
 }
 $('tables').oninput=storeRound;
@@ -81,9 +111,13 @@ $('tables').onchange=e=>e.target.reportValidity();
 $('reflection').oninput=storeRound;
 $('export').onclick=()=>{
   if($('tables').querySelector('input:invalid')){$('tables').querySelector('input:invalid').reportValidity();return}
-  const round=data.rounds[day]||newRound();
-  const lines=holes.map((h,i)=>[day,'貴志川ゴルフ倶楽部','白',h.n,h.yards,h.par,round.rows[i][0],round.rows[i][1],Number(round.rows[i][2])].join(','));
-  fileDownload('\uFEFF日付,コース,ティー,ホール,ヤード,PAR,打数,パット,ダフリあり\r\n'+lines.join('\r\n'),'text/csv;charset=utf-8',day+'-kishigawa.csv');
+  const round=rounds[day]||newRound();
+  const csvCell=s=>{
+    const v=/^[=+@\-\t\r]/.test(s)?"'"+s:s;
+    return /[,\n"\r]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
+  };
+  const lines=holes.map((h,i)=>[day,csvCell(course.name),course.tee,h.n,h.yards,h.par,round.rows[i][0],round.rows[i][1],Number(round.rows[i][2])].join(','));
+  fileDownload('\uFEFF日付,コース,ティー,ホール,ヤード,PAR,打数,パット,ダフリあり\r\n'+lines.join('\r\n'),'text/csv;charset=utf-8',day+'-'+course.id+'.csv');
 };
 function drawClubs(){
   const holder=$('clubs');
@@ -148,29 +182,64 @@ $('noteForm').onsubmit=e=>{
   if(persist()){showNotes();resetNote();toast('このブラウザにメモを保存しました')}
   else data.notes=previous;
 };
-$('backupSave').onclick=()=>fileDownload(JSON.stringify({format:'golf-journal-v1',data},null,2),'application/json','golf-'+today()+'.json');
+$('backupSave').onclick=()=>fileDownload(JSON.stringify({format:'golf-journal-v2',data},null,2),'application/json','golf-'+today()+'.json');
 $('backupOpen').onclick=()=>$('backupFile').click();
 const dateOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const isCourseId=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(s)&&!Object.hasOwn(Object.prototype,s);
+const str=x=>typeof x==='string';
+const dict=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+function validRounds(set){
+  return dict(set)&&Object.entries(set).every(([day,round])=>dateOk(day)&&round&&str(round.reflection)
+    &&Array.isArray(round.rows)&&round.rows.length===18&&round.rows.every(r=>Array.isArray(r)&&r.length===3
+    &&[0,1].every(i=>r[i]===null||(Number.isInteger(r[i])&&r[i]>=1-i&&r[i]<=99))&&typeof r[2]==='boolean'));
+}
+function validPersonal(c){
+  const fits=(n,min,max)=>n===null||(Number.isInteger(n)&&n>=min&&n<=max);
+  return c&&isCourseId(c.id)&&c.id.startsWith('my-')&&str(c.name)&&c.name.trim()&&c.name.length<=48
+    &&str(c.location)&&c.location.length<=40&&Array.isArray(c.holes)&&c.holes.length===18
+    &&c.holes.every((h,i)=>h&&h.n===i+1&&fits(h.par,3,6)&&fits(h.yards,1,999)&&str(h.memo)&&h.memo.length<=300);
+}
 function valid(d){
-  const str=x=>typeof x==='string';
-  return d&&Array.isArray(d.notes)&&Array.isArray(d.clubs)&&d.rounds&&typeof d.rounds==='object'&&!Array.isArray(d.rounds)
+  return dict(d)&&Array.isArray(d.notes)&&Array.isArray(d.clubs)&&validRounds(d.rounds)
     &&d.notes.every(n=>n&&dateOk(n.date)&&[n.category,n.body,n.title].every(str))
     &&d.clubs.every(c=>Array.isArray(c)&&c.length===3&&c.every(str))
-    &&Object.entries(d.rounds).every(([day,round])=>dateOk(day)&&str(round.reflection)
-      &&Array.isArray(round.rows)&&round.rows.length===18&&round.rows.every(r=>Array.isArray(r)&&r.length===3
-        &&[0,1].every(i=>r[i]===null||(Number.isInteger(r[i])&&r[i]>=1-i&&r[i]<=99))&&typeof r[2]==='boolean'));
+    &&(d.personal===undefined||Array.isArray(d.personal)&&d.personal.every(validPersonal)
+      &&new Set(d.personal.map(c=>c.id)).size===d.personal.length)
+    &&(d.otherRounds===undefined||dict(d.otherRounds)&&Object.entries(d.otherRounds).every(([id,set])=>isCourseId(id)&&validRounds(set)))
+    &&(d.greens===undefined||dict(d.greens)&&Object.entries(d.greens).every(([id,notes])=>isCourseId(id)&&dict(notes)
+      &&Object.entries(notes).every(([n,t])=>/^(?:[1-9]|1[0-8])$/.test(n)&&str(t)&&t.length<=300)));
 }
 $('backupFile').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{
     if(file.size>10_000_000)throw Error();
     const v=JSON.parse(await file.text());
-    if(v.format!=='golf-journal-v1'||!valid(v.data))throw Error();
-    if(!confirm('現在の記録を、ファイル内のスコア・メモ・クラブで置き換えますか？'))return;
+    if(!['golf-journal-v1','golf-journal-v2'].includes(v.format)||!valid(v.data))throw Error();
+    // 端末コースからは編集フォームで扱う値だけを復元する。
+    if(v.data.personal)v.data.personal=v.data.personal.map(({id,name,location,holes})=>({
+      id,name,location,holes:holes.map(({n,par,yards,memo})=>({n,par,yards,memo}))
+    }));
+    if(!confirm('この端末の全コースの記録と追加コース、メモ、クラブをファイルの内容で置き換えますか？'))return;
     if(!save('records',v.data))return;
-    data=v.data;resetNote();loadRound(Object.keys(data.rounds).sort().pop());drawClubs();showNotes();toast('記録を読み込みました');
+    data=v.data;resetNote();drawClubs();showNotes();
+    await routePage(true);loadRound(Object.keys(rounds).sort().pop());toast('記録を読み込みました');
   }catch{toast('この手帖で書き出したJSONファイルを選んでください。',true)}
   finally{e.target.value=''}
 };
-drawScorecard();loadRound(day);drawClubs();showNotes();
+function activate(){
+  rounds=recordsFor(course.id);
+  $('roundMeta').textContent=course.tee+'ティー　・　'+yardsText(holes)+' Y　・　PAR '+parText(holes);
+  drawScorecard();loadRound(day);
+}
+function resumeScore(){
+  if(!pendingHole)return;
+  const id=pendingHole-1;pendingHole=0;
+  requestAnimationFrame(()=>{
+    const input=$('tables').querySelector('[data-row="'+id+'"][data-col="0"]');
+    input?.scrollIntoView({block:'center'});input?.focus({preventScroll:true});
+  });
+}
+drawClubs();showNotes();
+return {activate,greenText,setGreenText,savePersonal,resumeScore,focusHole:n=>{pendingHole=n},
+  localCourses:()=>data.personal||[],hasScores:id=>Object.keys(data.otherRounds?.[id]||{}).length>0};
 })();

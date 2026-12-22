@@ -151,7 +151,7 @@ th,tfoot{background:var(--green);font-weight:700}
 th{font-size:13px}
 .scorebtn{font-weight:700;width:38px;min-height:42px;color:var(--pine);text-decoration:underline;text-underline-offset:4px}
 td input:not([type=checkbox]){width:54px;padding:5px 2px;margin:auto;text-align:center}
-input:invalid{border-color:#b44420}
+input:user-invalid{border-color:#b44420}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}
 #clubs{margin:28px 0 16px}
@@ -465,10 +465,6 @@ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding
 .scene-link{gap:5px;min-height:38px;white-space:nowrap;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:700;color:var(--pine);background:#e1eadb}
 .scene-link svg{width:12px}
 .scene-link:hover,.scene-link[aria-current]{background:var(--pine);color:var(--paper)}
-#jumpProfile{display:none}
-@media(max-width:720px) and (orientation:portrait){
- #jumpProfile{display:flex;margin-left:auto;margin-right:10px;min-height:35px;padding:6px 12px;font-size:13px}
-}
 #upgradeMovies{gap:6px 12px;flex-wrap:wrap;font-size:13px}
 .tip-top{margin-bottom:6px}
 .ironNote strong{font-size:15px}

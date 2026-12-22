@@ -1,15 +1,19 @@
 'use strict';
+importScripts('./course.js?v=7');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
-const shellPrefix='mgj-kishigawa-shell-';
-const shell=shellPrefix+'6';
-const movies='mgj-kishigawa-movies-1';
+const shellPrefix='mgj-journal-shell-';
+const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
+const shell=shellPrefix+'7';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
-const core=['./','index.html','style.css?v=4','app.js?v=6','journal.js','offline.js?v=6','pwa.js','course.js?v=6','terrain.js?v=4','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
-for(let i=1;i<=18;i++){
-  const number=String(i).padStart(2,'0');
-  core.push('art/h'+number+'.webp?v=6','art/p'+number+'.webp?v=6');
-}
+const core=[...new Set([
+  './','index.html','style.css?v=7','guide.css?v=7','app.js?v=7','journal.js?v=7','offline.js?v=7','pwa.js?v=7',
+  'course.js?v=7','library.js?v=7','terrain.js?v=7','green-map.js?v=7',
+  'posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png',
+  'art/apple-touch-icon.png','art/maskable-512.png','art/qr.png',
+  ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c)])
+])];
+const paths=new Set(core.map(absolute));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(shell);
   await cache.addAll(core.map(s=>new Request(absolute(s),{cache:'reload'})));
@@ -17,20 +21,22 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
-  const upgrading=keys.some(n=>n.startsWith(shellPrefix)&&n!==shell);
-  await Promise.all(keys.filter(n=>n.startsWith(shellPrefix)&&n!==shell).map(n=>caches.delete(n)));
+  const upgrading=keys.some(n=>ownShell(n)&&n!==shell);
+  await Promise.all(keys.filter(n=>ownShell(n)&&n!==shell).map(n=>caches.delete(n)));
   await self.clients.claim();
   // Refresh explicit links that older shells cannot open. Do not interrupt a round or a draft.
   if(upgrading){
     const pages=await self.clients.matchAll({type:'window'});
     // A navigation may need this worker to finish activating before it can load.
     for(const p of pages){
-      if(p.url===base+'?install=1'||p.url===base+'#install'||p.url===base+'#elevation')p.navigate(p.url).catch(()=>{});
+      if(p.url===base+'?install=1'||p.url===base+'#install'||p.url===base+'#elevation'||p.url===base+'#greens'||p.url.startsWith(base+'#green-')||p.url.startsWith(base+'#profile-'))p.navigate(p.url).catch(()=>{});
     }
   }
 })()));
 async function serveVideo(request){
-  const hit=await (await caches.open(movies)).match(request.url,{ignoreSearch:!new URL(request.url).search});
+  const course=publishedCourses.find(c=>request.url.startsWith(absolute(c.media)));
+  if(!course)return fetch(request);
+  const hit=await (await caches.open(movieStore(course))).match(request.url,{ignoreSearch:!new URL(request.url).search});
   if(!hit)return fetch(request);
   const range=request.headers.get('range');
   if(!range)return hit;
@@ -66,6 +72,6 @@ self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base))return;
   if(new URL(req.url).pathname.endsWith('.mp4'))event.respondWith(serveVideo(req));
-  else if(core.some(s=>req.url===absolute(s)))event.respondWith(serveStatic(req));
+  else if(paths.has(req.url))event.respondWith(serveStatic(req));
   else if(req.mode==='navigate'&&['','index.html'].includes(new URL(req.url).pathname.slice(new URL(base).pathname.length)))event.respondWith(serveStatic(req));
 });

@@ -19,7 +19,7 @@ const terrainGuide=(()=>{
     const t=h.terrain;
     const values=t.heights.concat(t.green).filter(v=>v!==null);
     const smallest=Math.min(...values),largest=Math.max(...values);
-    const unit=[500,1000,1500,2000,2500].find(u=>largest-smallest<=u*3.1);
+    const unit=[500,1000,1500,2000,2500].find(u=>largest-smallest<=u*3.1)||Math.ceil((largest-smallest)/3000)*1000;
     const low=Math.floor((smallest-150)/unit)*unit;
     const high=Math.max(low+unit*2,Math.ceil((largest+150)/unit)*unit);
     const [left,right,top,bottom]=small?[1,99,4,34]:[43,337,19,119];
@@ -85,11 +85,11 @@ const terrainGuide=(()=>{
     const box=$('terrainPanel');
     box.dataset.yards=y||'';
     mark(box,y);
-    box.querySelector('.profile-plot').innerHTML=profile(h,y);
+    box.querySelector('.profile-plot').innerHTML=profile(h,y&&t.heights[y/5]!=null?y:null);
     const out=box.querySelector('.elev-result');
     if(y){
-      const delta=toGo(t,y);
-      out.innerHTML=`<span>${y}Y地点から<br><b>残り 約${h.yards-y}Y</b></span><span>グリーンまで<br><b class="${color(delta)}">${word(delta)}</b></span>`;
+      const delta=t.heights[y/5]==null?null:toGo(t,y);
+      out.innerHTML=`<span>${y}Y地点から<br><b>残り 約${Math.max(0,h.yards-y)}Y</b></span><span>グリーンまで<br><b class="${delta===null?'level':color(delta)}">${delta===null?'データなし':word(delta)}</b></span>`;
     }else{
       out.innerHTML=`<span>白ティーから<br><b>${h.yards}Y</b></span><span class="par3-cue">${h.par3Cue}</span>`;
     }
@@ -115,12 +115,12 @@ const terrainGuide=(()=>{
       <h2>${first?'IN':'OUT'} <span>${first?'10–18':'1–9'} 番</span></h2>
       <div class="relief-columns" aria-hidden="true"><span>ホール</span><span>断面</span><span>全体</span><span>残り距離</span><span>残りの差</span><span></span></div>
       ${holes.slice(first,first+9).map(h=>{
-        const t=h.terrain,d=total(t),left=t.planY?h.yards-drive:null;
-        const more=t.planY?`。${drive}ヤード地点から残り約${left}ヤード、${word(toGo(t,drive))}`:'';
+        const t=h.terrain,d=total(t),left=t.planY&&h.yards>drive?h.yards-drive:null,known=left&&t.heights[drive/5]!=null;
+        const more=known?`。${drive}ヤード地点から残り約${left}ヤード、${word(toGo(t,drive))}`:'';
         return `<button class="relief-row" data-profile="${h.n}" aria-label="${h.n}番 パー${h.par} ${h.yards}ヤード。全体は${label(h)}${more}。断面図を開く">
           <span class="tn">${num(h.n)}${t.flagged?'<sup>※</sup>':''}<small>${h.yards}Y</small></span>
           ${profile(h,null,true)}${signMarkup(d)}
-          <span>${left?left+'Y':'—'}</span>${t.planY?signMarkup(toGo(t,drive)):'<span>—</span>'}${icon('next')}</button>`;
+          <span>${left?left+'Y':'—'}</span>${known?signMarkup(toGo(t,drive)):'<span>—</span>'}${icon('next')}</button>`;
       }).join('')}</section>`).join('');
     $('compareDrive').querySelector('p').textContent=drive+'Y進んだ地点からグリーンまでの残り距離と高低差を表示中';
   }
@@ -129,15 +129,14 @@ const terrainGuide=(()=>{
     fillRows();
   }
   function init(){
-    const stored=read('driveY',215);
-    if(presets.includes(stored))drive=stored;
+
     function choose(y){
       if(!presets.includes(y))return;
-      drive=y;save('driveY',drive);
+      drive=y;save(courseKey('driveY'),drive);
     }
     $('terrainTables').onclick=e=>{
       const b=e.target.closest('[data-profile]');
-      if(b)openHole(Number(b.dataset.profile),false,false,false,true);
+      if(b)openHole(Number(b.dataset.profile),false,false,false,'terrain');
     };
     $('compareDrive').onclick=e=>{
       const b=e.target.closest('[data-drive]');
@@ -155,5 +154,10 @@ const terrainGuide=(()=>{
       if(e.target.type==='range')redraw(holes[current-1],Number(e.target.value));
     };
   }
-  return {init,panel,overview,card,label};
+  function reset(){
+    const stored=read(courseKey('driveY'),215);
+    drive=presets.includes(stored)?stored:215;
+    $('compareDrive').replaceChildren();
+  }
+  return {init,reset,panel,overview,card,label};
 })();

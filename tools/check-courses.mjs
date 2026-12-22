@@ -1,0 +1,78 @@
+/* Run from any directory with Node. Read-only preflight for the GitHub Pages files. */
+import {readFileSync, statSync, openSync, readSync, closeSync} from 'node:fs';
+import {strict as assert} from 'node:assert';
+import {runInNewContext} from 'node:vm';
+
+const root=new URL('../',import.meta.url);
+function file(path){
+  const url=new URL(path,root);
+  assert(url.href.startsWith(root.href), 'Outside the site: '+path);
+  url.search='';url.hash='';
+  return url;
+}
+const read=path=>readFileSync(file(path),'utf8');
+const js=read('course.js')+'\n'+read('green-map.js');
+const {courses,guideFile,artFile,clipFile,greenMap}=runInNewContext(js+'\n;({courses:publishedCourses,guideFile,artFile,clipFile,greenMap})');
+const index=read('index.html'),sw=read('sw.js');
+assert.equal(courses[0]?.id,'kishigawa','Keep the old hash links and record IDs stable');
+const used=new Set(),prefixes=new Set();
+function checkMedia(path,expected){
+  const bytes=statSync(file(path)).size;
+  assert(bytes>0&&bytes<100*1024*1024,'File size: '+path);
+  if(expected===undefined)return;
+  assert.equal(bytes,expected,path+' offline download size');
+  const fd=openSync(file(path),'r');
+  try{
+    const chunk=Buffer.alloc(Math.min(bytes,1000000));
+    readSync(fd,chunk,0,chunk.length,0);
+    assert(chunk.includes('ftyp')&&chunk.indexOf('moov')>0&&chunk.indexOf('moov')<chunk.indexOf('mdat'),path+' needs faststart');
+    assert(chunk.includes('avc1')&&chunk.includes('mp4a'),path+' video and audio');
+  }finally{closeSync(fd)}
+}
+for(const [,path] of index.matchAll(/(?:src|href)="([^"]+\.(?:css|js)\?v=\d+)"/g)){
+  checkMedia(path);assert(sw.includes("'"+path+"'"),path+' must be precached');
+}
+for(const c of courses){
+  const id=c.id;
+  assert(/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)&&!id.startsWith('my-')&&!Object.hasOwn(Object.prototype,id)&&!used.has(id),'Invalid or duplicate course id: '+id);
+  used.add(id);
+  for(const prop of ['name','shortName','location','tee','cover','images','media','source','sourceName'])assert(c[prop],id+' missing '+prop);
+  assert(!prefixes.has(c.media)&&![...prefixes].some(p=>p.startsWith(c.media)||c.media.startsWith(p)),'Choose independent video paths for '+id);
+  prefixes.add(c.media);
+  assert(Number.isInteger(c.version)&&c.version>0,id+' invalid version');
+  checkMedia(c.cover);
+  const list=JSON.parse(read(guideFile(c)));
+  assert.equal(list.length,18,id);
+  const distances=[0,0],pars=[0,0];
+  let bytes=0;
+  for(const [i,h] of list.entries()){
+    const label=id+' / '+(i+1);
+    assert.equal(h.n,i+1,label);
+    assert([3,4,5,6].includes(h.par)&&Number.isInteger(h.yards)&&h.yards>0,label+' invalid par or distance');
+    assert(h.name&&h.plan&&h.note&&h.iron,label+' missing shot guide');
+    assert(h.steps.length===3&&h.steps.every(a=>a.length===3&&a.every(v=>typeof v==='string'&&v)),label+' missing stage');
+    assert(h.starts.length===7&&h.starts[0]===0&&h.starts.every((n,i)=>Number.isFinite(n)&&n<h.duration&&(!i||n>h.starts[i-1])),label+' invalid chapter times');
+    const g=h.green;
+    assert(g.title&&g.aim&&g.fact&&g.outline.length===3&&g.outline.every(Number.isFinite),label+' invalid green');
+    assert(g.bunkers.every(b=>b.length===5&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0),label+' bunker shape');
+    assert(!g.slope||['front','back','diagonal'].includes(g.slope),label+' check slope');
+    assert(!g.tiers||g.tiers===2,label+' check tiers');
+    assert(!/NaN|undefined|Infinity/.test(greenMap(g,h.n)),label+' SVG');
+    if(h.terrain){
+      const t=h.terrain;
+      assert(t.trackY>0&&Number.isFinite(t.green)&&Number.isFinite(t.heights[0])&&t.heights.every(y=>y===null||Number.isFinite(y)),label+' heights');
+      assert(Math.abs(t.trackY-t.heights.length*5)<=5.1,label+' check 5Y samples');
+      if(t.planY)assert(t.planY%5===0&&Number.isFinite(t.heights[t.planY/5]),label+' carry point');
+    }
+    checkMedia(artFile(c,'h',h.n));checkMedia(artFile(c,'p',h.n));
+    assert(Number.isInteger(h.size),label+' byte count');checkMedia(clipFile(c,h),h.size);
+    distances[Math.floor(i/9)]+=h.yards;pars[Math.floor(i/9)]+=h.par;bytes+=h.size;
+  }
+  if(id==='kishigawa'){
+    assert.deepEqual(distances,[2945,3152]);
+    assert.deepEqual(pars,[36,36]);
+    assert.deepEqual(list.filter(h=>h.green.slope).map(h=>[h.n,h.green.slope]),[[2,'front'],[4,'back'],[7,'diagonal'],[17,'front']]);
+    assert.deepEqual(list.filter(h=>h.green.tiers===2).map(h=>h.n),[12]);
+  }
+  console.log(c.name,distances.join(' + ')+' Y','PAR '+pars.join(' + '),'18 videos, 18 diagrams, '+bytes+' bytes');
+}

@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ゴルフ手帖">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="貴志川ゴルフ倶楽部の白ティー全18ホールを攻略。高低差とコース断面図、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
+  <meta name="description" content="貴志川ゴルフ倶楽部の白ティー全18ホールを攻略。グリーン図と高低差、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
   <meta property="og:title" content="貴志川ゴルフ倶楽部の18ホール攻略｜わたしのゴルフ手帖">
-  <meta property="og:description" content="打ち上げ・打ち下ろしとダフリ対策を1ホール約40秒で。日本語の音声と字幕付き。">
+  <meta property="og:description" content="各ホールの攻略動画、グリーン図、高低差をひとつに。白ティーの距離とダフリ対策も確認できます。">
   <meta property="og:image" content="https://metaborin.github.io/golf-journal/art/cover.webp">
   <meta property="og:type" content="website">
   <title>貴志川ゴルフ倶楽部｜わたしのゴルフ手帖</title>
@@ -19,22 +19,25 @@
   <link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="art/cover.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="course.js?v=6" defer></script>
-  <script src="terrain.js?v=4" defer></script>
-  <script src="app.js?v=6" defer></script>
-  <script src="journal.js" defer></script>
-  <script src="pwa.js" defer></script>
-  <script src="offline.js?v=6" defer></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="guide.css?v=7">
+  <script src="course.js?v=7" defer></script>
+  <script src="green-map.js?v=7" defer></script>
+  <script src="terrain.js?v=7" defer></script>
+  <script src="app.js?v=7" defer></script>
+  <script src="journal.js?v=7" defer></script>
+  <script src="library.js?v=7" defer></script>
+  <script src="pwa.js?v=7" defer></script>
+  <script src="offline.js?v=7" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#course"><img alt="" src="mark.svg" width="42" height="42"><span><span class="brandPrefix">わたしの</span>ゴルフ手帖</span></a>
-  <nav aria-label="メイン">
-    <a href="#course" aria-current="page">コース攻略</a>
-    <a href="#score">スコア記録</a>
-    <a href="#journal">ゴルフノート</a>
-    <a href="#bag">クラブ</a>
+  <nav class="primary" aria-label="メイン">
+    <a href="#course" aria-current="page"><i data-icon="flag"></i>コース攻略</a>
+    <a href="#score"><i data-icon="score"></i>スコア記録</a>
+    <a href="#journal"><i data-icon="book"></i>ゴルフノート</a>
+    <a href="#bag"><i data-icon="club"></i>クラブ</a>
   </nav>
   <div class="appActions">
    <button type="button" class="outline download" id="openSave" aria-haspopup="dialog" aria-label="オフライン保存"><i data-icon="down"></i><span id="saveLabel">オフライン保存</span></button>
@@ -45,20 +48,35 @@
  <div class="notice" role="status" id="connection" hidden></div>
  <div class="notice" id="updateNotice" hidden><span>新しいバージョンが使えます。</span><button class="more" id="reloadApp">再読み込み</button></div>
  <div class="notice" id="upgradeMovies" hidden><span>保存した動画に旧版があります</span><button class="more" id="manageUpgrade">新版を確認</button></div>
- <section id="course" class="view">
-  <div class="hero">
-    <div class="kicker"><span class="dash"></span>WAKAYAMA<span class="sl">/</span>和歌山県 紀の川市</div>
-    <h1>貴志川ゴルフ倶楽部</h1>
-    <div class="specs"><span><b></b>白ティー</span><span>6,097 Y</span><span>PAR 72</span><span>18 HOLES</span></div>
-    <div class="actions">
+ <div id="bootStatus" role="status">コースを読み込んでいます…</div>
+ <div class="course-strip" id="courseStrip" hidden>
+   <button class="course-trigger" data-picker aria-haspopup="dialog"><i data-icon="flag"></i><span class="course-name"></span><i data-icon="chevron"></i></button>
+   <a class="more" href="#course"><i data-icon="prev"></i>攻略へ戻る</a>
+ </div>
+ <section id="course" class="view" hidden>
+  <div class="hero" id="hero">
+    <div class="kicker"><span class="dash"></span><span id="city"></span></div>
+    <button class="course-trigger" data-picker aria-haspopup="dialog">コースを選ぶ<i data-icon="chevron"></i></button>
+    <h1 id="courseName"></h1>
+    <div class="specs" id="specs"></div>
+    <div class="actions" id="heroVideo">
       <button id="playAll" class="button cream"><i data-icon="play"></i>1番から連続再生</button>
       <button id="playIn" class="quiet">10番から再生<i data-icon="next"></i></button>
     </div>
+    <div class="actions" hidden id="heroPersonal">
+      <a href="#score" class="button cream"><i data-icon="score"></i>スコアを記録</a>
+      <button id="editCourse" class="quiet">コースを編集<i data-icon="edit"></i></button>
+    </div>
+  </div>
+  <div id="summary" class="tools">
+    <a id="greenOverview" href="#greens"><i data-icon="green"></i><span>グリーン早見表</span><i data-icon="next"></i></a>
+    <a id="reliefOverview" href="#elevation"><i data-icon="profile"></i><span>高低差一覧</span><i data-icon="next"></i></a>
+    <a id="quickScore" href="#score"><i data-icon="score"></i><span>スコアを記録</span><i data-icon="next"></i></a>
   </div>
   <div class="section-head" id="library">
-    <div><div class="eyebrow">HOLE GUIDE</div><h2>ホール別攻略</h2></div>
+    <div class="section-title"><h2 id="guideTitle">ホール別攻略</h2><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
     <div class="switches">
-      <div class="toggle" aria-label="コースを選択" role="group">
+      <div class="toggle" aria-label="前半と後半" role="group">
        <button aria-pressed="true" data-nine="0">OUT <span>1–9</span></button>
        <button aria-pressed="false" data-nine="1">IN <span>10–18</span></button>
       </div>
@@ -68,10 +86,7 @@
       </div>
     </div>
   </div>
-  <div class="library-note" id="summary">
-    <a class="relief-link" href="#elevation"><i data-icon="profile"></i>全18ホールの高低差<i data-icon="next"></i></a>
-    <span>白ティーからの推定値。冬の1Wは210〜220Yを想定。</span>
-  </div>
+  <p class="guide-caption" id="cardHelp"></p>
   <div id="holeCards" class="cards"></div>
   <noscript>動画と記録機能を利用するにはJavaScriptを有効にしてください。<a href="media/kishigawa-01.mp4">1番の動画を開く</a></noscript>
   <div class="end-nine"><span id="total"></span><button class="outline" id="otherNine"></button></div>
@@ -85,33 +100,43 @@
     <a href="#bag"><i data-icon="flag"></i>クラブの飛距離<i data-icon="next"></i></a>
     <a target="_blank" rel="noopener" href="https://metaborin.github.io/golf-practice-pwa/"><i data-icon="book"></i>わたしのゴルフ練習帳<i data-icon="ext"></i></a>
   </div></aside>
-  <details class="about"><summary>距離の見方と出典</summary>
-   <p>白ティーの距離・パー・HDCPと地形の確認には<a target="_blank" rel="noopener" href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout">PGM公式コースガイド</a>を使用。OUTは2,945Y、INは3,152Y。攻略案は個人向けです。各ホールの図は位置関係を示す独自の模式図で、地形やOB境界の実測図ではありません。表紙はイメージイラストです。</p>
-   <p>1Wの210〜220Yはランを含む想定です。残り距離の例は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。音声は日本語の合成音声です。</p>
-   <p>断面図は国土地理院の<a href="https://maps.gsi.go.jp/development/hyokochi.html" target="_blank" rel="noopener">標高タイル</a>を加工した概算です。3・8・16番はティー位置の推定に特に注意してください。<a href="#elevation">高低差一覧で推定方法を確認</a></p>
+  <details class="about" id="courseInfo"><summary>距離の見方と出典</summary>
+   <p><span data-source></span>で白ティーの距離や地形を確認しました。ホール図とグリーン図は位置関係を示す独自の模式図です。縮尺は一定ではありません。表紙はイメージです。</p>
+   <p>冬の1Wはランを含めて210〜220Yを想定。残り距離は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。動画の音声は日本語の合成音声です。</p>
+   <p id="courseFoot"><a href="#elevation">高低差の推定方法</a>　<a href="#greens">グリーン図の見方</a></p>
   </details>
  </section>
+ <section class="view sub" id="greens" hidden>
+  <div class="section-title"><h1>グリーン早見表</h1><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
+  <div id="greenKey">
+    <div class="map-key"><span><i class="sand-swatch"></i>バンカー</span><span><i data-icon="slope"></i>下る方向</span><span>上が奥・下が手前</span></div>
+    <p class="help" id="mapCaveat"></p>
+  </div>
+  <div id="greenFilters" role="group" aria-label="表示するグリーンを選択"></div>
+  <div id="greenCards"></div>
+  <p class="help" id="greenDetailSource"></p>
+  <div class="end-nine"><a class="more" href="#course"><i data-icon="prev"></i>コース攻略</a><a class="more" href="#elevation" id="greenToTerrain">高低差一覧<i data-icon="next"></i></a></div>
+ </section>
  <section class="view sub" id="elevation" hidden>
-  <div class="relief-top"><span class="eyebrow">貴志川ゴルフ倶楽部　/　白ティー</span><a class="more" href="#course"><i data-icon="prev"></i>攻略動画</a></div>
-  <h1>全18ホールの高低差</h1>
-  <p class="relief-intro">ホール番号を選ぶと断面図が開きます。上り・下りはグリーン中央までの推定値です。</p>
+  <div class="section-title"><h1>全18ホールの高低差</h1><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
+  <p class="relief-intro">ホールを選ぶと断面図が開きます。上り・下りはグリーン中央までの推定値です。</p>
   <div id="compareDrive"></div>
-  <p class="relief-key"><span class="rise">＋ 上り</span><span class="fall">− 下り</span><span>※ 3・8・16番は推定位置に注意</span></p>
+  <p class="relief-key"><span class="rise">＋ 上り</span><span class="fall">− 下り</span><span><span id="flagSummary"></span></span></p>
   <div id="terrainTables"></div>
   <p class="help">残り距離は白ティーの表示距離から想定飛距離を引いた目安です。パー5の高低差はグリーンまでの残り区間全体を示します。パー3は全体のみ表示します。</p>
   <details class="about" id="terrainSources">
    <summary>断面図の見方と推定方法</summary>
-   <p>白ティーの候補からグリーン中央付近までの経路を、<a href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout" target="_blank" rel="noopener">PGM公式ガイド</a>と国土地理院の<a href="https://maps.gsi.go.jp/#16/34.23326/135.30304/&amp;base=seamlessphoto&amp;ls=seamlessphoto&amp;disp=1" target="_blank" rel="noopener">空中写真</a>で推定しました。3・8・16番は経路と公称距離の差が10Yを超えます。</p>
-   <p>国土地理院の<a href="https://maps.gsi.go.jp/development/hyokochi.html" target="_blank" rel="noopener">標高タイル</a>を加工。約1mメッシュのDEM1Aから5Yごとに半径約3m以内の標高の中央値を求め、白ティー候補・グリーン・210〜220Yの主な地点はDEM5Aでも照合しました。高低差は丸める前の標高から算出しています。</p>
+   <p><span data-source></span>と<span id="aerial"></span>を参照し、白ティー候補からグリーン中央までの経路を推定しました。※は公称距離と推定経路の差が10Yを超えるホールです。</p>
+   <p>国土地理院の<a href="https://maps.gsi.go.jp/development/hyokochi.html" target="_blank" rel="noopener">標高タイル</a>を加工。<span id="profileMethod"></span>高低差は丸める前の標高から算出しています。</p>
    <p>断面図の横軸は推定した経路に沿った距離です。縦方向はホールごとに拡大しています。池など、十分な標高データがない区間は空白です。高低差と足元の傾きは別々に確認し、数mの差は目安として、当日の位置や現地表示を優先してください。</p>
   </details>
  </section>
  <section class="view sub" id="score" hidden>
   <div class="eyebrow">SCORECARD</div><h1>スコア記録</h1>
-  <p class="lead">貴志川ゴルフ倶楽部　白ティー・PAR 72</p>
+  <p class="lead" id="roundMeta"></p>
   <div class="toolrow"><label>ラウンド日<input type="date" id="roundDate"></label><label>過去の記録<select id="pastRounds"><option>日付を選択</option></select></label></div>
   <div id="tally"></div>
-  <p class="help">打数はパットを含む総打数。ダフリが出たホールはチェックを入れて振り返れます。</p>
+  <p class="help">打数にはパットも含めます。ホール番号を押すと攻略を確認できます。</p>
   <div id="tables"></div>
   <label class="stack">ラウンドを振り返る<textarea rows="3" id="reflection" placeholder="ライや残り距離、次はどう打つか"></textarea></label>
   <div class="end-nine"><span class="help">このブラウザに自動保存</span><button class="outline" id="export"><i data-icon="down"></i>CSV保存</button></div>
@@ -145,15 +170,55 @@
  </div></section>
 </main>
 <footer class="wrap"><span>わたしのゴルフ手帖　/　個人のゴルフ記録</span>
- <a href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout" target="_blank" rel="noopener">公式コースガイド<i data-icon="ext"></i></a>
+ <a id="official" href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout" target="_blank" rel="noopener">公式コースガイド<i data-icon="ext"></i></a>
  <a href="https://github.com/metaborin/golf-journal" target="_blank" rel="noopener">GitHub<i data-icon="ext"></i></a>
 </footer>
+<dialog id="picker" class="small-dialog" aria-labelledby="pickerTitle">
+ <div class="playerTop"><h2 id="pickerTitle">コースを選ぶ</h2><button class="close" data-close aria-label="閉じる"><i data-icon="x"></i></button></div>
+ <div class="dialog-body">
+  <label class="stack" id="searchBox" hidden>コース名・地域で検索<input type="search" id="courseSearch" autocomplete="off"></label>
+  <div id="courseList"></div>
+  <button id="newCourse" class="outline"><i data-icon="plus"></i>コースを追加</button>
+  <p class="help">追加したコースはこの端末だけに保存されます。白ティーの距離、PAR、グリーンのメモを入れてスコアを記録できます。</p>
+ </div>
+</dialog>
+<dialog id="courseEditor" class="small-dialog" aria-labelledby="editorTitle">
+ <div class="playerTop"><h2 id="editorTitle">コースを追加</h2><button class="close" id="cancelEditCourse" aria-label="閉じる"><i data-icon="x"></i></button></div>
+ <form id="courseForm" autocomplete="off">
+  <div class="dialog-body">
+   <label class="stack">コース名<input required id="nameField" maxlength="48" placeholder="ゴルフ場の名前"></label>
+   <label class="stack">地域（任意）<input id="locationField" maxlength="40" placeholder="都道府県・市区町村"></label>
+   <p class="help">コース名だけで始められます。白ティーのヤード・PAR・グリーンのメモは、後から「コースを編集」で追記できます。</p>
+   <div id="newHoles"></div>
+   <p class="help" id="localInfo">動画や実測データは自動では追加されません。端末を替えるときはスコア画面の「記録を書き出す」をご利用ください。</p>
+   <button type="button" class="more danger" hidden id="removeCourse">このコースを削除</button>
+   <p role="alert" id="courseError" hidden></p>
+  </div>
+  <div class="transport"><button id="cancelCourse" type="button" class="outline">キャンセル</button><button type="submit" class="button">保存して開く</button></div>
+ </form>
+</dialog>
+<dialog id="chooseHole" class="small-dialog" aria-labelledby="numberTitle">
+ <div class="playerTop"><h2 id="numberTitle">ホールを選ぶ</h2><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
+ <div class="dialog-body">
+  <div id="openModes" class="segmented" aria-label="開く情報" role="group"></div>
+  <div id="holeNumbers"></div>
+ </div>
+</dialog>
 <dialog id="player" aria-labelledby="movieName">
- <div class="playerTop"><span id="movieName"></span><button class="scene-link" type="button" id="jumpProfile" aria-controls="terrainPanel">断面図へ</button><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
+ <div class="playerTop">
+   <button id="movieName" data-choose aria-haspopup="dialog"></button>
+   <span id="topPar"></span>
+   <button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button>
+ </div>
+ <div id="panelTabs" role="group" aria-label="ホール情報" class="segmented">
+    <button data-panel="guide"><i data-icon="play"></i><span>攻略動画</span></button>
+    <button data-panel="terrain" id="jumpProfile"><i data-icon="profile"></i>高低差</button>
+    <button data-panel="green"><i data-icon="green"></i>グリーン</button>
+ </div>
  <div class="playerScroll">
   <div class="screen" id="screen">
    <video id="movie" playsinline controls preload="none" aria-label="ホール攻略動画"></video>
-   <p id="missingMovie" role="status" hidden>最新版の動画は未保存です。圏外でも断面図と攻略メモを確認できます。</p>
+   <p id="missingMovie" role="status" hidden>動画は未保存です。圏外でもグリーン・高低差・攻略メモを確認できます。</p>
    <div class="controls" id="mediaControls" hidden>
     <button id="pause" aria-label="再生"><i data-icon="play"></i></button>
     <input id="seek" type="range" min="0" max="30" step="0.05" value="0" aria-label="再生位置">
@@ -165,16 +230,23 @@
   </div>
   <div class="info">
    <div class="eyebrow" id="meta"></div><h2 id="movieTitle"></h2>
-   <div id="terrainPanel" tabindex="-1"></div>
-   <p class="plan" id="plan"></p>
-   <div class="chapters" id="chapters"></div>
-   <p id="detail"></p>
-   <aside class="ironNote"><div class="tip-top"><strong>ダフリ対策</strong><button type="button" class="scene-link" data-scene="5"><i data-icon="play"></i>対策を再生</button></div><p id="iron"></p></aside>
-   <div class="inline"><a class="more" id="direct" download><i data-icon="down"></i>MP4保存</a><button class="more" id="link"><i data-icon="share"></i>リンクをコピー</button></div>
-   <p class="help">図は縮尺不同。距離と安全は必ず現地で確認してください。</p>
+   <div id="strategy">
+    <p class="plan" id="plan"></p>
+    <div id="chapterLinks" class="inline"></div>
+    <div class="chapters" id="chapters"></div>
+    <p id="detail"></p>
+    <aside class="ironNote"><div class="tip-top"><strong>ダフリ対策</strong><button type="button" class="scene-link" data-scene="5"><i data-icon="play"></i>対策を再生</button></div><p id="iron"></p></aside>
+   </div>
+   <div id="terrainPanel" hidden></div>
+   <div id="greenPanel" hidden></div>
+   <div id="playerActions" class="inline">
+    <a class="more" id="direct" download><i data-icon="down"></i>MP4保存</a>
+    <button class="more" id="link"><i data-icon="share"></i>リンクをコピー</button>
+   </div>
+   <p class="help" id="playerHelp">図は縮尺不同。距離とライ、ピン位置は現地でご確認ください。</p>
   </div>
  </div>
- <div class="transport"><button id="previous" class="outline"><i data-icon="prev"></i>前へ</button><label><input type="checkbox" id="autoplay"> 連続再生</label><button id="next" class="button">次へ<i data-icon="next"></i></button></div>
+ <div class="transport"><button id="previous" class="outline"><i data-icon="prev"></i>前へ</button><label id="continuous"><input type="checkbox" id="autoplay"> 連続再生</label><span id="readPosition" hidden></span><button id="next" class="button">次へ<i data-icon="next"></i></button></div>
 </dialog>
 <dialog id="installPanel" aria-labelledby="installTitle">
  <div class="playerTop">
@@ -214,7 +286,7 @@
    </div>
    <button type="button" class="more" id="copyApp"><i data-icon="share"></i>サイトのURLをコピー</button>
   </div>
-  <div class="setupFoot"><b>追加が済んだら</b><p>通信できる場所でアイコンから開き、「オフライン保存」で動画18本を保存してください。</p>
+  <div class="setupFoot"><b>追加が済んだら</b><p>通信できる場所でアイコンから開き、動画のあるコースでは「オフライン保存」で動画を保存できます。</p>
    <p class="help">ブラウザとアプリで保存先が分かれる場合があります。既存のスコアは「記録を書き出す」で控えを作り、必要に応じてアプリで読み込めます。</p>
   </div>
  </div>
@@ -224,7 +296,7 @@
  <div class="saveContents">
   <p class="shellState" id="shellState" role="status">オフライン利用の準備中です…</p>
   <p id="replaceHint" hidden></p>
-  <p>貴志川の攻略動画18本をこの端末に保存します。通信のよい場所で、完了まで画面を開いてください。</p>
+  <p><span id="downloadName"></span>の動画をこの端末に保存します。通信のよい場所で、完了まで画面を開いてください。</p>
   <progress max="18" value="0" id="progress"></progress>
   <p id="status" role="status"></p>
   <div class="inline"><button class="button" id="saveAll">18本を保存</button><button class="outline" id="removeVideos" hidden>動画を削除</button></div>

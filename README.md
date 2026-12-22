@@ -1,8 +1,17 @@
 # わたしのゴルフ手帖
 
-[サイトを開く](https://metaborin.github.io/golf-journal/) · [全18ホールの高低差](https://metaborin.github.io/golf-journal/#elevation) · [1番](https://metaborin.github.io/golf-journal/#hole-01) · [10番](https://metaborin.github.io/golf-journal/#hole-10) · [スコア記録](https://metaborin.github.io/golf-journal/#score)
+[サイトを開く](https://metaborin.github.io/golf-journal/) · [グリーン早見表](https://metaborin.github.io/golf-journal/#greens) · [全18ホールの高低差](https://metaborin.github.io/golf-journal/#elevation) · [1番](https://metaborin.github.io/golf-journal/#hole-01) · [10番](https://metaborin.github.io/golf-journal/#hole-10) · [スコア記録](https://metaborin.github.io/golf-journal/#score)
 
-<img src="art/qr.png" width="210" alt="サイトのQRコード">
+| ゴルフ手帖 | 貴志川のグリーン早見表 |
+| :---: | :---: |
+| [<img src="art/qr.png" width="170" alt="サイトのQRコード">](https://metaborin.github.io/golf-journal/) | [<img src="art/greens-qr.png" width="170" alt="グリーン早見表のQRコード">](https://metaborin.github.io/golf-journal/#greens) |
+
+## ラウンドでの使い方
+
+- **朝の準備**　「コースを選ぶ」で行き先を決め、「番号で開く」からスタートホールを選びます。動画付きのコースでは1番と10番から連続再生もできます。
+- **グリーンを狙う前**　各ホールのグリーンの見出しを押すと、動画を流さず図と狙い方を確認できます。番号と前後のボタンで、次のグリーンに移動できます。
+- **スコア記録中**　ホール番号を押すと、そのホールのグリーンを開けます。ホール別のメモは端末内に自動保存します。
+- **次のコース**　「コースを選ぶ」→「コースを追加」で名前だけでも登録できます。白ティーの距離・PAR・グリーンメモは「コースを編集」で後から入れられます。[公開用に動画付きのコースを追加する方法](COURSES.md)もご覧ください。
 
 ## ホーム画面に追加
 
@@ -10,7 +19,7 @@
 
 - [iPhone・iPad](https://support.apple.com/ja-jp/guide/iphone/iphea86e5236/ios) はSafariの共有メニューから「ホーム画面に追加」を選び、「Webアプリとして開く」があればオンにして追加します。
 - [Android](https://support.google.com/chrome/answer/9658361?hl=ja&co=GENIE.Platform%3DAndroid) はChromeで、パソコンはChromeまたはEdgeで開きます。「この端末にインストール」が表示されたら押してください。表示されない場合は端末ごとの案内を参照してください。
-- 追加後は通信できる場所でアイコンから開き、「オフライン保存」で準備状況を確認してください。高低差一覧・断面図・攻略メモ・スコア機能は自動保存、動画18本は任意で一括保存できます。保存完了後、機内モードでも起動できることを確認しておくと安心です。
+- 追加後は通信できる場所でアイコンから開き、「オフライン保存」で準備状況を確認してください。グリーン図・高低差一覧・断面図・攻略メモ・スコア機能は自動保存、動画18本は任意で一括保存できます。保存完了後、機内モードでも起動できることを確認しておくと安心です。
 - 旧版で保存した動画は、通信できる場所で「再読み込み」後、「新版を確認」→「新版を保存」を押して更新できます。保存済みのスコアやノートは引き継ぎます。
 - ブラウザとアプリで保存先が分かれる場合があります。スコアやメモがある場合は、追加前に「記録を書き出す」で控えを取り、必要に応じてアプリで「読み込む」を選びます。
 
@@ -20,8 +29,15 @@
 
 - [PGM公式ガイド](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)でヤード、パー、HDCP、地形と注意点を確認しました。
 - 表紙はAIで作成したイメージイラストです。動画は独自に描いた縮尺不同の模式図です。現地のティー、ピン位置、OB境界、案内を優先してください。残り距離は概算です。谷などを越える際はキャリーを確認してください。
-- 高低差とダフリ対策を含む動画は1本約40秒、合計約57.1MBです。保存した動画は「オフライン保存」の画面から削除できます。
+- 高低差、ダフリ対策、グリーンの解説を含む動画は1本約43〜50秒。全18本で約14分、約63MBです。保存した動画は「オフライン保存」の画面から削除できます。
 - [既存の練習帳](https://metaborin.github.io/golf-practice-pwa/)へはトップとゴルフノートから移動できます。
+
+## グリーンと寄せ方
+
+[早見表](https://metaborin.github.io/golf-journal/#greens)は全18H、OUT、IN、傾斜・二段で絞り込めます。上が奥、下が手前、砂色がバンカーです。[PGMのホール別案内](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)を基に、確認できた特徴と個人向けの狙い方を分けています。芝の情報は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007)を参照しました。
+
+- 下り方向を確認できた[2番](https://metaborin.github.io/golf-journal/#green-02)・[4番](https://metaborin.github.io/golf-journal/#green-04)・[7番](https://metaborin.github.io/golf-journal/#green-07)・[17番](https://metaborin.github.io/golf-journal/#green-17)に矢印を入れました。矢印のないグリーンにも起伏はあります。
+- [12番](https://metaborin.github.io/golf-journal/#green-12)は二段です。段の境界、傾斜率、当日のピン位置と速さは現地で確認してください。図の幅や奥行きから距離を測ることはできません。
 
 ## 高低差と断面図
 
@@ -35,12 +51,13 @@
 2. [posts.json を編集](https://github.com/metaborin/golf-journal/edit/main/posts.json)し、最初の `[` の直後に貼り付けます。コピーした文字列には項目を区切る末尾のカンマが含まれます。
 3. 内容を確認して main にコミットします。GitHub Pages の更新後に再読み込みしてください。公開する情報は履歴にも残ります。
 
-スコア、下書き、クラブの変更はブラウザのローカルストレージに置きます。サイトがサーバーに送信することはありません。端末を変える場合には「記録を書き出す」で控えを保存し、新しい端末で読み込んでください。この控えは公開リポジトリに入れないでください。
+コース別のスコア・グリーンメモ、追加したコース、共通の下書き、クラブの変更はブラウザのローカルストレージに置きます。サイトがサーバーに送信することはありません。端末を変える場合には「記録を書き出す」で控えを保存し、新しい端末で読み込んでください。この控えは公開リポジトリに入れないでください。
 
 ## サイトの構成
 
 静的サイトです。GitHub Pages の公開元は main のルートです。ローカルで確認する際はこのフォルダで HTTP サーバーを起動してください。
 
-- `course.js` に各ホールの情報と再生時刻、`media/` にMP4、`art/` に画像を収録しています。断面図・一覧は `terrain.js` で描画します。各ホールの `terrain.heights` は白ティー候補から5Yごとの標高（cm）、`null` は欠測、`green` はグリーン中央付近の標高（cm）、`trackY` は推定経路長（Y）です。
-- `posts.json` は通信時に再取得します。その他の画面を変更した場合は `sw.js` の shell の版番号を更新してください。
-- 動画を変更した場合は `course.js` のファイルサイズ・再生時間・各場面の開始時刻も更新してください。動画のURLにファイルサイズが付くので、更新後に「オフライン保存」を実行すると新しい版に置き換わります。サイズが変わらない更新では `app.js` の `videoFile` の版を変更します。
+- `course.js` は公開コースの一覧です。`courses/kishigawa.json` に貴志川全18ホールの攻略、地形、グリーン、動画の再生時刻をまとめました。動画は `media/`、表示用の画像は `art/` にあります。
+- `library.js` はコースの選択・追加、`green-map.js` はグリーンの描画、`terrain.js` は高低差の算出と描画、`journal.js` は端末の記録を担当します。
+- `posts.json` は通信時に再取得します。画面や攻略データの更新時は [キャッシュ更新手順](COURSES.md) を参照してください。
+- `node tools/check-courses.mjs` で公開用のコース情報、白ティーの集計、画像、動画ファイルと再生時刻、オフライン保存対象を点検できます。

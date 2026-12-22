@@ -84,7 +84,7 @@
     else if(panel.open)panel.close();
   }
   panel.addEventListener('close',()=>{
-    if(location.hash==='#install')history.replaceState(null,'','#course');
+    if(location.hash==='#install')history.replaceState(null,'',course?linkFor('course'):'#course');
   });
   window.addEventListener('hashchange',fromLink);
   if(location.search==='?install=1')history.replaceState(null,'','./#install');
