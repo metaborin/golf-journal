@@ -1,9 +1,10 @@
 'use strict';
 (function(){
-const cacheName='mgj-kishigawa-movies-1';
+const cacheName=movieCacheName;
 const total=holes.reduce((sum,h)=>sum+h.size,0);
 const mb=v=>(v/1000000).toFixed(1)+' MB';
 let busy=false,controller=null,available=false,stored=new Set();
+const hadController=Boolean(navigator.serviceWorker?.controller);
 const url=h=>new URL(videoFile(h.n),document.baseURI).href;
 function display(note=''){
   const count=stored.size;
@@ -15,7 +16,14 @@ function display(note=''){
   $('saveAll').textContent=busy?'中断する':(count?'残りを保存':'18本を保存')+'（'+mb(remaining)+'）';
   $('status').textContent=note||(count===18?'保存完了。全18本を通信なしで再生できます。':count+' / 18 本を保存済み　全体 '+mb(total));
   $('saveLabel').textContent=count===18?'保存済み':busy?'保存中 '+count+'/18':'オフライン保存';
+  $('openSave').classList.toggle('complete',count===18);
+  $('openSave').title='オフライン保存　'+count+' / 18本';
+  $('openSave').setAttribute('aria-label',$('openSave').title);
+  $('connection').hidden=navigator.onLine;
+  $('connection').textContent='オフライン　'+(available?'動画 '+count+' / 18 本を保存済み':'通信状況を確認してください');
 }
+window.addEventListener('online',()=>display());
+window.addEventListener('offline',()=>display());
 async function check(){
   const cache=await caches.open(cacheName);
   const keys=await cache.keys();
@@ -28,7 +36,9 @@ $('openSave').onclick=()=>{
 };
 $('saveAll').onclick=async()=>{
   if(busy){controller.abort();return}
+  if(!navigator.onLine){display('動画の保存には通信が必要です。接続してからお試しください。');return}
   controller=new AbortController();busy=true;
+  display('動画を準備しています…');
   let note='';
   try{
     const cache=await caches.open(cacheName);
@@ -47,6 +57,7 @@ $('saveAll').onclick=async()=>{
       if(controller.signal.aborted)break;
     }
     if(stored.size===18)toast('全18本を保存しました');
+    else if(controller.signal.aborted)note='保存を中断しました。残りから再開できます。';
   }catch(err){
     note=err.name==='AbortError'?'保存を中断しました。残りから再開できます。':
       err.name==='QuotaExceededError'?'空き容量が足りません。不要なデータを整理して再開してください。':
@@ -59,16 +70,44 @@ $('removeVideos').onclick=async()=>{
   catch{display('削除できませんでした。ブラウザの設定を確認してください。')}
 };
 display('保存の準備中です…');
+$('reloadApp').onclick=()=>{
+  if(busy){toast('動画の保存が終わってから再読み込みしてください。');return}
+  if(($('noteTitle').value||$('bodyText').value)&&!confirm('編集中のメモは保存されていません。再読み込みしますか？'))return;
+  location.reload();
+};
 (async()=>{
+  let pending;
   try{
     if(!('serviceWorker' in navigator)||!('caches' in window))throw Error('unsupported');
-    await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-    const pending=setTimeout(()=>display('準備に時間がかかっています。通信を確認してページを再読み込みしてください。'),25000);
-    await navigator.serviceWorker.ready;clearTimeout(pending);
+    const sw=navigator.serviceWorker;
+    let controlled=hadController;
+    sw.addEventListener('controllerchange',()=>{
+      if(controlled&&sw.controller)$('updateNotice').hidden=false;
+      controlled=Boolean(sw.controller);
+    });
+    pending=setTimeout(()=>{
+      $('shellState').textContent='準備に時間がかかっています。通信状態を確認してください。';
+      display('通信できる場所で再読み込みしてください。');
+    },25000);
+    const reg=await sw.getRegistration('./');
+    if(!reg?.active||reg.active.scriptURL!==new URL('./sw.js',document.baseURI).href){
+      await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    }else if(navigator.onLine){
+      reg.update().catch(()=>{});
+    }
+    await sw.ready;
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
-    available=true;await check();
+    available=true;
+    $('shellState').classList.add('ready');
+    $('shellState').textContent='手帖とスコア記録はオフラインで使えます。';
+    await check();
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden&&!busy)check().catch(()=>{});
+    });
   }catch{
+    $('shellState').classList.remove('ready');
+    $('shellState').textContent='オフライン機能を準備できませんでした。';
     available=false;display('このブラウザでは一括保存を準備できませんでした。各動画の「MP4保存」をご利用ください。');
-  }
+  }finally{clearTimeout(pending)}
 })();
 })();

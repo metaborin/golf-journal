@@ -304,3 +304,89 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .ironNote{border-left:3px solid #718c53;background:#eaf0e3;color:#1c4936;font-size:14px;line-height:1.8;padding:12px 15px;margin:14px 0}
 .ironNote strong{font-size:13px}
 @media(max-width:565px){.rowplan{font-size:12px}.rows .hole{grid-template-columns:70px 1fr 9px;gap:9px}}
+/* App installation and standalone windows */
+body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+.top{padding-top:env(safe-area-inset-top)}
+.appActions{display:flex;align-items:center;gap:10px}
+.installButton,.download{padding-inline:15px;min-height:44px;gap:7px}
+#installPanel{width:min(94%,500px);max-height:min(94dvh,850px)}
+#installTitle{font-size:23px}
+#installPanel .playerTop{border-bottom:1px solid var(--line);padding:14px 22px}
+.setupBody{padding:21px 24px max(18px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;font-size:15px}
+.setupIntro,.setupQR,.notice{display:flex;align-items:center;gap:14px}
+.setupIntro>img{border-radius:15px;flex-shrink:0}
+.setupIntro strong{font-family:var(--serif);font-size:20px}
+.setupIntro p{font-size:13px;color:var(--muted);line-height:1.6}
+.deviceChoice{padding:4px;display:flex;gap:3px;background:#e8ece2;border-radius:14px;margin:20px 0 16px}
+.deviceChoice button{font-size:14px;min-height:40px;flex:1;border-radius:11px;font-weight:bold;color:var(--muted);white-space:nowrap}
+.deviceChoice button:first-child{flex:1.25}
+.deviceChoice button[aria-pressed=true]{color:#fff;background:var(--pine)}
+#nativeInstall{width:100%;min-height:48px;margin:18px 0 16px;font-size:16px}
+#manualInstall ol{list-style:none;counter-reset:step;padding:0;margin:18px 0 10px}
+#manualInstall li{display:flex;align-items:flex-start;gap:12px;margin-block:13px;counter-increment:step;line-height:1.8}
+#manualInstall li:before{content:counter(step);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e2ebda;color:var(--pine);font-size:14px;font-weight:bold;flex-shrink:0}
+#manualInstall svg{display:inline-block;vertical-align:text-bottom;color:#145c91}
+.setupQR{font-size:14px;background:#e9eddf;border-radius:12px;line-height:1.65;padding:14px}
+.setupQR img{display:block;border-radius:7px}
+.setupQR b{font-size:16px}
+#copyApp{font-size:13px;margin-block:8px}
+.setupFoot{border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.setupFoot p{margin-top:5px;margin-bottom:0}
+#promptStatus,.notice,.shellState{background:#e5ecdf;color:var(--pine);font-size:14px;border-radius:12px;padding:12px 16px}
+#promptStatus{margin-top:16px}
+.shellState{font-weight:700;margin-bottom:14px}
+.shellState.ready:before{content:"✓";font-size:16px;font-weight:700;margin-right:9px}
+.notice{margin-bottom:14px;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.notice .more{padding:0;min-height:28px;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:861px) and (max-width:1120px){
+ .bar{gap:12px}.brand{font-size:20px}.brand img{width:36px;height:36px}nav{font-size:14px;gap:19px}
+ .installButton,.download{padding-inline:11px;font-size:13px}
+ .appActions{gap:7px}
+}
+@media(min-width:861px) and (max-width:1010px){
+ html:not(.installed) .brandPrefix{display:none}
+}
+@media(min-width:861px) and (max-width:915px){
+ html:not(.installed) .download span{display:none}
+ html:not(.installed) .download{width:42px;padding:0}
+}
+@media(max-width:860px){
+ .installButton,.download{padding:8px 13px;font-size:13px;min-height:42px}
+}
+@media(max-width:630px){
+ html:not(.installed) .brandPrefix{display:none}
+ .appActions{gap:7px}
+ .installButton,.download{font-size:12px;padding:8px 10px;min-height:40px;gap:4px}
+ .setupBody{padding:17px 18px max(16px,env(safe-area-inset-bottom));font-size:14px}
+ .setupIntro>img{width:52px;height:52px}
+ .setupIntro strong{font-size:18px}
+ .setupIntro p{font-size:12px}
+ .deviceChoice button{font-size:13px}
+ .setupFoot .help{font-size:12px}
+}
+@media(max-width:470px){
+ html:not(.installed) .download span{display:none}
+ html:not(.installed) .download{width:40px;font-size:15px;position:relative}
+ html:not(.installed) .download.complete:after{content:'✓';position:absolute;top:-2px;right:-3px;background:var(--pine);border:2px solid var(--paper);color:white;border-radius:50%;font-size:10px;width:15px;height:15px;line-height:15px}
+ .installed .download{font-size:12px;padding-inline:10px}
+}
+@media(max-width:350px){
+ .appActions{gap:5px}.installButton{font-size:11px;padding-inline:7px}
+ .deviceChoice button{font-size:12px}
+ .setupBody{padding-inline:14px}
+ .setupIntro{gap:10px}.setupIntro strong{font-size:16px}
+ .installed .download{font-size:11px;padding-inline:7px}
+}
+@media(display-mode:standalone) and (max-width:860px){
+ .top{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+ nav{margin-bottom:4px}
+ html{scroll-padding-top:calc(119px + env(safe-area-inset-top))}
+}
+@media(display-mode:standalone) and (max-height:520px){
+ .top{position:static}html{scroll-padding-top:12px}
+}
+#missingMovie{padding:10px 16px;color:#ffefb4;font-size:14px;line-height:1.5}
+.guideOnly video{cursor:default;max-height:calc(94dvh - 225px)}
+#chapters button:disabled{opacity:1;cursor:default}
+#chapters button:disabled b{display:none}
+@media(max-width:720px){.guideOnly video{max-height:48dvh}}

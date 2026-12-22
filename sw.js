@@ -1,11 +1,11 @@
 'use strict';
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-kishigawa-shell-';
-const shell=shellPrefix+'2';
+const shell=shellPrefix+'3';
 const movies='mgj-kishigawa-movies-1';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
-const core=['./','index.html','style.css','app.js','journal.js','offline.js','course.js','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/cover.webp'];
+const core=['./','index.html','style.css','app.js','journal.js','offline.js','pwa.js','course.js','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
 for(let i=1;i<=18;i++){
   for(const prefix of ['h','p'])core.push('art/'+prefix+String(i).padStart(2,'0')+'.webp');
 }
@@ -16,8 +16,17 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
+  const upgrading=keys.some(n=>n.startsWith(shellPrefix)&&n!==shell);
   await Promise.all(keys.filter(n=>n.startsWith(shellPrefix)&&n!==shell).map(n=>caches.delete(n)));
   await self.clients.claim();
+  // Older cached pages have no install UI. Refresh only an explicit install link.
+  if(upgrading){
+    const pages=await self.clients.matchAll({type:'window'});
+    // A navigation may need this worker to finish activating before it can load.
+    for(const p of pages){
+      if(p.url===base+'?install=1'||p.url===base+'#install')p.navigate(p.url).catch(()=>{});
+    }
+  }
 })()));
 async function serveVideo(request){
   const hit=await (await caches.open(movies)).match(request.url,{ignoreSearch:!new URL(request.url).search});
@@ -42,7 +51,8 @@ async function serveStatic(request){
   const hit=await cache.match(key);
   if(hit&&!key.endsWith('posts.json'))return hit;
   try{
-    const res=await fetch(request);
+    const res=await fetch(request,hit&&key.endsWith('posts.json')&&typeof AbortSignal.timeout==='function'
+      ?{signal:AbortSignal.timeout(3500)}:{});
     if(!res.ok&&hit)return hit;
     if(key.endsWith('posts.json')&&res.ok)await cache.put(key,res.clone());
     return res;
@@ -55,5 +65,6 @@ self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base))return;
   if(new URL(req.url).pathname.endsWith('.mp4'))event.respondWith(serveVideo(req));
-  else if(core.some(s=>req.url===absolute(s))||req.mode==='navigate')event.respondWith(serveStatic(req));
+  else if(core.some(s=>req.url===absolute(s)))event.respondWith(serveStatic(req));
+  else if(req.mode==='navigate'&&['','index.html'].includes(new URL(req.url).pathname.slice(new URL(base).pathname.length)))event.respondWith(serveStatic(req));
 });

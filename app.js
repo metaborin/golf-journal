@@ -2,7 +2,10 @@
 const $ = id => document.getElementById(id);
 const num = n => String(n).padStart(2,'0');
 const videoFile = n => 'media/kishigawa-' + num(n) + '.mp4?v=' + holes[n-1].size;
+const movieCacheName='mgj-kishigawa-movies-1';
 const iconPaths = {
+  install:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 11h6m-3-3v6m-1 5h2"/>',
+  iosshare:'<path d="M12 15V2m-4 4 4-4 4 4M8 10H4v12h16V10h-4"/>',
   pause:'<path d="M7 5v14M17 5v14" stroke-width="5" stroke-linecap="butt"/>',
   sound:'<path d="M3 9h4l5-5v16l-5-5H3zm13-2q5 5 0 10m3-13q8 8 0 16"/>',
   muted:'<path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6"/>',
@@ -85,10 +88,38 @@ $('holeCards').onclick=e=>{
 $('playAll').onclick=()=>openHole(1,true);
 $('playIn').onclick=()=>openHole(10,true);
 function tryPlay(){
+  if(!movie.hasAttribute('src'))return;
   movie.play().catch(e=>{
     if(e.name==='NotAllowedError')toast('動画の再生ボタンを押してください');
   });
 }
+function setGuideOnly(on){
+  $('missingMovie').hidden=!on;
+  $('mediaControls').hidden=on;
+  $('direct').hidden=on;
+  $('screen').classList.toggle('guideOnly',on);
+  $('chapters').querySelectorAll('button').forEach(b=>b.disabled=on);
+}
+let movieRequest=0;
+async function loadMovie(n,play){
+  const serial=++movieRequest;
+  setGuideOnly(false);
+  if(!navigator.onLine){
+    movie.removeAttribute('src');
+    movie.load();
+    let stored;
+    try{stored=await caches.match(videoFile(n),{cacheName:movieCacheName})}catch{}
+    if(serial!==movieRequest||!player.open)return;
+    if(!stored&&!navigator.onLine){setGuideOnly(true);return}
+  }
+  movie.src=videoFile(n);
+  movie.load();
+  movie.playbackRate=speed;
+  if(play)tryPlay();
+}
+window.addEventListener('online',()=>{
+  if(player.open&&(!$('missingMovie').hidden||movie.error))loadMovie(current,false);
+});
 function openHole(n,continuous=false,play=true,route=false){
   if(n<1||n>18||!Number.isInteger(n))return;
   const h=holes[n-1];
@@ -118,11 +149,8 @@ function openHole(n,continuous=false,play=true,route=false){
   $('direct').href=videoFile(n);$('direct').download='kishigawa-'+num(n)+'.mp4';
   movie.pause();
   movie.poster='art/p'+num(n)+'.webp';
-  movie.src=videoFile(n);
   movie.setAttribute('aria-label',n+'番 '+h.name+'　日本語音声・字幕付き');
-  movie.load();
-  movie.playbackRate=speed;
-  if(play)tryPlay();
+  loadMovie(n,play);
   document.querySelector('.playerScroll').scrollTop=0;
   document.querySelector('.info').scrollTop=0;
 }
@@ -156,7 +184,7 @@ document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>{
   if(el.closest('dialog')===player)closePlayer();else el.closest('dialog').close();
 });
 player.oncancel=e=>{e.preventDefault();closePlayer()};
-player.onclose=()=>{movie.pause();movie.removeAttribute('src');movie.load()};
+player.onclose=()=>{movieRequest++;movie.pause();movie.removeAttribute('src');movie.load()};
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
   const r=d.getBoundingClientRect();
   if(e.target===d&&(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)){

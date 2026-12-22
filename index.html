@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#124637">
+  <meta name="application-name" content="ゴルフ手帖">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ゴルフ手帖">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="貴志川ゴルフ倶楽部、白ティー全18ホールのショート動画。冬の飛距離に合わせた攻略、スコア記録と練習ノート。">
   <meta property="og:title" content="貴志川ゴルフ倶楽部の18ホール攻略｜わたしのゴルフ手帖">
   <meta property="og:description" content="白ティーの狙いどころを、1ホール約25秒で。日本語の音声と字幕付き。">
@@ -11,27 +16,33 @@
   <meta property="og:type" content="website">
   <title>貴志川ゴルフ倶楽部｜わたしのゴルフ手帖</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="art/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="art/cover.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script src="course.js" defer></script>
   <script src="app.js" defer></script>
   <script src="journal.js" defer></script>
+  <script src="pwa.js" defer></script>
   <script src="offline.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <a class="brand" href="#course"><img alt="" src="mark.svg" width="42" height="42"><span>わたしのゴルフ手帖</span></a>
+  <a class="brand" href="#course"><img alt="" src="mark.svg" width="42" height="42"><span><span class="brandPrefix">わたしの</span>ゴルフ手帖</span></a>
   <nav aria-label="メイン">
     <a href="#course" aria-current="page">コース攻略</a>
     <a href="#score">スコア記録</a>
     <a href="#journal">ゴルフノート</a>
     <a href="#bag">クラブ</a>
   </nav>
-  <button type="button" class="outline download" id="openSave"><i data-icon="down"></i><span id="saveLabel">オフライン保存</span></button>
+  <div class="appActions">
+   <button type="button" class="outline download" id="openSave" aria-haspopup="dialog" aria-label="オフライン保存"><i data-icon="down"></i><span id="saveLabel">オフライン保存</span></button>
+   <button type="button" class="button installButton" id="openInstall" aria-haspopup="dialog"><i data-icon="install"></i>アプリを追加</button>
+  </div>
 </div></header>
 <main class="wrap">
+ <div class="notice" role="status" id="connection" hidden></div>
+ <div class="notice" id="updateNotice" hidden><span>新しいバージョンが使えます。</span><button class="more" id="reloadApp">再読み込み</button></div>
  <section id="course" class="view">
   <div class="hero">
     <div class="kicker"><span class="dash"></span>WAKAYAMA<span class="sl">/</span>和歌山県 紀の川市</div>
@@ -121,6 +132,7 @@
  <div class="playerScroll">
   <div class="screen" id="screen">
    <video id="movie" playsinline controls preload="none" aria-label="ホール攻略動画"></video>
+   <p id="missingMovie" role="status" hidden>この動画は未保存です。圏外でもコース図と攻略メモは確認できます。</p>
    <div class="controls" id="mediaControls" hidden>
     <button id="pause" aria-label="再生"><i data-icon="play"></i></button>
     <input id="seek" type="range" min="0" max="30" step="0.05" value="0" aria-label="再生位置">
@@ -142,14 +154,58 @@
  </div>
  <div class="transport"><button id="previous" class="outline"><i data-icon="prev"></i>前へ</button><label><input type="checkbox" id="autoplay"> 連続再生</label><button id="next" class="button">次へ<i data-icon="next"></i></button></div>
 </dialog>
+<dialog id="installPanel" aria-labelledby="installTitle">
+ <div class="playerTop">
+   <h2 id="installTitle">アプリを追加</h2>
+   <button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button>
+ </div>
+ <div class="setupBody">
+  <div class="setupIntro"><img src="art/apple-touch-icon.png" alt="" width="62" height="62">
+    <div><strong>わたしのゴルフ手帖</strong><p>ホーム画面から攻略動画とスコアへ。</p></div>
+  </div>
+  <p id="promptStatus" role="status" hidden></p>
+  <div id="setupOptions">
+   <div class="deviceChoice" role="group" aria-label="追加する端末">
+    <button type="button" data-device="ios" aria-pressed="false">iPhone・iPad</button>
+    <button type="button" data-device="android" aria-pressed="false">Android</button>
+    <button type="button" data-device="desktop" aria-pressed="false">パソコン</button>
+   </div>
+   <button class="button" id="nativeInstall" hidden><i data-icon="install"></i>この端末にインストール</button>
+   <div id="manualInstall">
+    <ol data-steps="ios" hidden>
+     <li><span><b>Safari</b> でこのページを開きます。</span></li>
+     <li><span>メニューの <b>共有</b> <i data-icon="iosshare"></i> から <b>ホーム画面に追加</b> を選びます。</span></li>
+     <li><span>「Webアプリとして開く」があればオンにして、<b>追加</b> をタップします。</span></li>
+    </ol>
+    <ol data-steps="android" hidden>
+     <li><span><b>Chrome</b> でこのページを開きます。</span></li>
+     <li><span>右上の <b>︙</b> から <b>ホーム画面に追加</b> またはインストールの項目を選びます。</span></li>
+     <li><span><b>インストール</b> をタップします。</span></li>
+    </ol>
+    <ol data-steps="desktop" hidden>
+     <li><span><b>Chrome または Edge</b> で開きます。</span></li>
+     <li><span>アドレスバーのインストールアイコン、またはブラウザのアプリメニューから <b>インストール</b> を選びます。</span></li>
+    </ol>
+   </div>
+   <div class="setupQR" id="setupQR" hidden><a href="art/qr.png" target="_blank" rel="noopener"><img alt="ゴルフ手帖を開くQRコード" src="art/qr.png" width="116" height="116"></a>
+    <span><b>スマホで使う</b><br>カメラで読み取り、スマホで「アプリを追加」を開いてください。</span>
+   </div>
+   <button type="button" class="more" id="copyApp"><i data-icon="share"></i>サイトのURLをコピー</button>
+  </div>
+  <div class="setupFoot"><b>追加が済んだら</b><p>通信できる場所でアイコンから開き、「オフライン保存」で動画18本を保存してください。</p>
+   <p class="help">ブラウザとアプリで保存先が分かれる場合があります。既存のスコアは「記録を書き出す」で控えを作り、必要に応じてアプリで読み込めます。</p>
+  </div>
+ </div>
+</dialog>
 <dialog id="save" aria-labelledby="saveTitle">
  <div class="playerTop"><h2 id="saveTitle">オフライン保存</h2><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
  <div class="saveContents">
-  <p>貴志川の攻略動画18本をこのブラウザに保存します。通信のよい場所で、完了までページを開いてください。</p>
+  <p class="shellState" id="shellState" role="status">オフライン利用の準備中です…</p>
+  <p>貴志川の攻略動画18本をこの端末に保存します。通信のよい場所で、完了まで画面を開いてください。</p>
   <progress max="18" value="0" id="progress"></progress>
   <p id="status" role="status"></p>
   <div class="inline"><button class="button" id="saveAll">18本を保存</button><button class="outline" id="removeVideos" hidden>動画を削除</button></div>
-  <p class="help">端末の空き容量が減ると保存内容が消えることがあります。出発前に同じブラウザで再生をご確認ください。外部リンクの利用には通信が必要です。</p>
+  <p class="help">空き容量が減ると保存内容が消えることがあります。出発前に実際に使うアプリまたはブラウザで再生をご確認ください。外部リンクの利用には通信が必要です。</p>
  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>

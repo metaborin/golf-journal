@@ -7,10 +7,23 @@
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
-  "background_color":"#faf9f2",
+  "background_color":"#faf9f3",
   "theme_color":"#124637",
+  "categories":["sports","lifestyle"],
+  "prefer_related_applications":false,
   "icons":[
-    {"src":"art/icon-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"art/icon-512.png","sizes":"512x512","type":"image/png"}
+    {"src":"art/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"art/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"art/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts":[
+    {"name":"スコア記録","url":"./#score","icons":[{"src":"art/icon-192.png","sizes":"192x192","type":"image/png"}]},
+    {"name":"OUT・1番の攻略","url":"./#hole-01","icons":[{"src":"art/icon-192.png","sizes":"192x192","type":"image/png"}]},
+    {"name":"IN・10番の攻略","url":"./#hole-10","icons":[{"src":"art/icon-192.png","sizes":"192x192","type":"image/png"}]},
+    {"name":"ゴルフノート","url":"./#journal","icons":[{"src":"art/icon-192.png","sizes":"192x192","type":"image/png"}]}
+  ],
+  "screenshots":[
+    {"src":"art/app-phone.webp","type":"image/webp","sizes":"780x1688","form_factor":"narrow","label":"スマートフォンでのコース攻略とホール選択"},
+    {"src":"art/app-wide.webp","type":"image/webp","sizes":"1440x960","form_factor":"wide","label":"貴志川ゴルフ倶楽部のホール別攻略動画"}
   ]
 }
