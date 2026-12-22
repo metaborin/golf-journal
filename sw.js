@@ -3,7 +3,7 @@ importScripts('./course.js?v=12');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-journal-shell-';
 const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
-const shell=shellPrefix+'12';
+const shell=shellPrefix+'13';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
 const core=[...new Set([
