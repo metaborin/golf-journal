@@ -45,7 +45,7 @@
 [公式OUT](https://inamicc.com/course.html)・[公式IN](https://inamicc.com/coursein.html)のRegularを白ティー相当とし、OUT 2,908Y、IN 2,970Y、計5,878Y、PAR 72で作成しました。ティーマーク、ピン位置、風や現地の掲示を優先してください。表紙はAIで作成したイメージです。
 
 - 印刷する場合は、[グリーンと攻め方](https://metaborin.github.io/golf-journal/art/inami/greens.pdf)と[高低差と残り距離](https://metaborin.github.io/golf-journal/art/inami/elevation.pdf)のPDFを使えます。どちらもA4でOUT・IN各1ページ。ホール番号やグリーン図を押すと、該当ホールのサイトを開きます。
-- 日本語の合成音声と字幕付きの動画は1本約72〜81秒。18本合計で約22分58秒、約86.8MBです。「動画保存」からいなみの分だけ保存できます。
+- 日本語の合成音声と字幕付きの動画は1本約73〜82秒。18本合計で約23分6秒、約87.5MBです。「動画保存」からいなみの分だけ保存できます。
 - [高低差一覧](https://metaborin.github.io/golf-journal/?course=inami&view=elevation)で1打目の総距離を210・215・220Yから選択できます。ホール別断面図では120〜260Yを5Y刻みで試せます。動画で刻む想定の4番は190Y、5番は185Y、18番は180Yのボタンもあります。池や谷を越える判断にはキャリーを使います。
 - [17番](https://metaborin.github.io/golf-journal/?course=inami&view=profile-17)は白ティー候補から約34mの打ち下ろしですが、215Y地点からは約8mの打ち上げです。そこから残り約218Y。長いアイアンで無理をせず、約120Y刻んで次に約98Y残す案です。
 - [グリーン早見表](https://metaborin.github.io/golf-journal/?course=inami&view=greens)は幅・奥行きと場所ごとの大まかな下り方向を示します。5番は三段、15番は幅68Y、奥行き27Yです。「池・水路」にはホール途中で水が関係する場合も含みます。傾斜率や段の境界は現地で確認してください。グリーンの種類は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300023)を参照しました。
@@ -57,12 +57,12 @@
 
 - [PGM公式ガイド](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)でヤード、パー、HDCP、地形と注意点を確認しました。
 - 表紙はAIで作成したイメージイラストです。動画は独自に描いた縮尺不同の模式図です。現地のティー、ピン位置、OB境界、案内を優先してください。残り距離は概算です。谷などを越える際はキャリーを確認してください。
-- 高低差、ダフリ対策、グリーン、狙いと3つの作戦を含む動画は1本約78〜89秒。18本合計で約25分9秒、約90.3MBです。保存した動画は「オフライン保存」の画面から削除できます。
+- 高低差、ダフリ対策、グリーン、狙いと3つの作戦を含む動画は1本約79〜90秒。18本合計で約25分20秒、約90.5MBです。保存した動画は「オフライン保存」の画面から削除できます。
 - [既存の練習帳](https://metaborin.github.io/golf-practice-pwa/)へはトップとゴルフノートから移動できます。
 
 ### 貴志川のグリーンと寄せ方
 
-[早見表](https://metaborin.github.io/golf-journal/#greens)は「全18H」「OUT」「IN」「公式の特徴」で絞り込めます。上が奥、下が手前、砂色がバンカーです。[PGMのホール別案内](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)を基に、確認できた特徴と個人向けの狙い方を分けています。芝の情報は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007)を参照しました。
+[早見表](https://metaborin.github.io/golf-journal/#greens)は「全18H」「OUT」「IN」「公式の特徴」で絞り込めます。上が奥、下が手前、薄いベージュがバンカーです。[PGMのホール別案内](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)を基に、確認できた特徴と個人向けの狙い方を分けています。芝の情報は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007)を参照しました。
 
 - 全18面に幅・奥行きと下り方向を表示します。2・4・7・17番の下りと[12番](https://metaborin.github.io/golf-journal/#green-12)の二段はPGMの案内に基づいています。4番は打ち上げた先で奥へ下ります。
 - すべての寸法と輪郭は[国土地理院の2021年度空中写真](https://maps.gsi.go.jp/#17/34.23326/135.30304/&base=std&ls=std%7Cnendophoto2021&disp=11)から推定しました。周囲のカラーを除き、最終アプローチ方向の前後の長さを奥行き、直角方向の広がりを幅としてヤード単位で丸めています。見る角度や芝の境目によって誤差があります。

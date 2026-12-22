@@ -14,6 +14,8 @@ const read=path=>readFileSync(file(path),'utf8');
 const js=read('course.js')+'\n'+read('green-map.js');
 const {courses,guideFile,artFile,clipFile,greenMap}=runInNewContext(js+'\n;({courses:publishedCourses,guideFile,artFile,clipFile,greenMap})');
 const index=read('index.html'),sw=read('sw.js');
+const checkTerms=(copy,label)=>assert.doesNotMatch(copy,/砂|すな(?:ごえ|越え|[のをがにへと])/,label+' バンカーの表記を確認してください');
+for(const path of ['index.html','tactics.js'])checkTerms(read(path),path);
 assert.equal(courses[0]?.id,'kishigawa','Keep the old hash links and record IDs stable');
 const used=new Set(),prefixes=new Set();
 function checkMedia(path,expected,h){
@@ -70,6 +72,7 @@ for(const c of courses){
   let bytes=0;
   for(const [i,h] of list.entries()){
     const label=id+' / '+(i+1);
+    checkTerms(JSON.stringify(h),label);
     assert.equal(h.n,i+1,label);
     assert([3,4,5,6].includes(h.par)&&Number.isInteger(h.yards)&&h.yards>0,label+' invalid par or distance');
     assert(h.name&&h.plan&&h.note&&h.iron,label+' missing shot guide');

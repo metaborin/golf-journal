@@ -12,7 +12,7 @@ const publishedCourses = [
     cover:'art/cover.webp',
     images:'art/',
     media:'media/kishigawa-',
-    version:9,
+    version:10,
     sheets:{greens:'art/kishigawa/greens.pdf',elevation:'art/kishigawa/elevation.pdf'},
     qr:{course:'art/kishigawa/course-qr.png',greens:'art/kishigawa/greens-qr.png',elevation:'art/kishigawa/elevation-qr.png'},
     greenSurvey:{
@@ -42,7 +42,7 @@ const publishedCourses = [
     sheets:{greens:'art/inami/greens.pdf',elevation:'art/inami/elevation.pdf'},
     qr:{course:'art/inami/course-qr.png',greens:'art/inami/greens-qr.png',elevation:'art/inami/elevation-qr.png'},
     media:'media/inami-',
-    version:2,
+    version:3,
     source:'https://inamicc.com/course.html',
     sourceName:'公式コース案内 OUT',
     sourceIn:'https://inamicc.com/coursein.html',

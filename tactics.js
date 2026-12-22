@@ -52,7 +52,7 @@ const tacticsGuide=(()=>{
       <div class="choice-list">${rows}</div>
       <div class="reset-note"><h3>ミスしたら</h3><p>${escapeText(t.recover)}</p></div>
       <div class="lie-note"><div class="tip-top"><h3>ダフリ対策</h3>${link(5,'対策を再生')}</div><p>${escapeText(h.iron)}</p></div>
-      <p class="help">冬の1Wはラン込み210〜220Y。池・谷・砂を越すときは、当日のライとキャリーを確認。${warning}</p>`;
+      <p class="help">冬の1Wはラン込み210〜220Y。池・谷・バンカーを越すときは、当日のライとキャリーを確認。${warning}</p>`;
     $('decisionLinks').innerHTML=`
       <div class="decision-head"><b>狙いと逃げ道</b>${link(7,timeCode(h.starts[7])+'から再生')}</div>
       <p>${shot}の狙いは${escapeText(t.zones[0][0])}。${escapeText(t.zones[2][0])}に注意。</p>

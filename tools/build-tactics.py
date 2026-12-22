@@ -18,6 +18,7 @@ import wave
 import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from golf_voice import narration
 
 FPS, SR = 24, 22050
 WIDTH, HEIGHT = 864, 1080
@@ -42,7 +43,7 @@ def say(s):
     for before, after in [
         ('OB', 'オービー'), ('1W', 'ドライバー'), ('オンへ', 'オンを目指します'),
         ('好ライ', 'よいライ'), ('左足下がり', 'ひだりあしさがり'),
-        ('右手前', 'みぎてまえ'), ('左手前', 'ひだりてまえ'), ('砂越え', 'すなごえ'),
+        ('右手前', 'みぎてまえ'), ('左手前', 'ひだりてまえ'),
         ('谷越え', 'たにごえ'), ('池越え', 'いけごえ'), ('水路越え', 'すいろごえ'),
         ('奥行き', 'おくゆき'), ('上り', 'のぼり'), ('下り', 'くだり'), ('一打', 'いちだ'),
         ('1打目', 'いちだめ'), ('2打目', 'にだめ'), ('3打目', 'さんだめ'), ('4打目', 'よんだめ'),
@@ -54,7 +55,7 @@ def say(s):
         ('打点', 'だてん'), ('打つ', 'うつ'), ('打てる', 'うてる')
     ]:
         s = s.replace(before, after)
-    return s
+    return narration(s)
 
 
 def script(hole):
