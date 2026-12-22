@@ -127,7 +127,7 @@ $('reloadApp').onclick=()=>{
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
     available=true;
     $('shellState').classList.add('ready');
-    $('shellState').textContent='グリーン図・高低差・スコアは通信なしで使えます。';
+    $('shellState').textContent='作戦図・グリーン図・高低差・スコアは通信なしで使えます。';
     await check();
     document.addEventListener('visibilitychange',()=>{
       if(!document.hidden&&!busy)check().catch(()=>{});

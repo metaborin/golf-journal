@@ -12,7 +12,7 @@ const publishedCourses = [
     cover:'art/cover.webp',
     images:'art/',
     media:'media/kishigawa-',
-    version:8,
+    version:9,
     sheets:{greens:'art/kishigawa/greens.pdf',elevation:'art/kishigawa/elevation.pdf'},
     qr:{course:'art/kishigawa/course-qr.png',greens:'art/kishigawa/greens-qr.png',elevation:'art/kishigawa/elevation-qr.png'},
     greenSurvey:{
@@ -42,7 +42,7 @@ const publishedCourses = [
     sheets:{greens:'art/inami/greens.pdf',elevation:'art/inami/elevation.pdf'},
     qr:{course:'art/inami/course-qr.png',greens:'art/inami/greens-qr.png',elevation:'art/inami/elevation-qr.png'},
     media:'media/inami-',
-    version:1,
+    version:2,
     source:'https://inamicc.com/course.html',
     sourceName:'公式コース案内 OUT',
     sourceIn:'https://inamicc.com/coursein.html',
@@ -57,4 +57,4 @@ const guideFile=c=>'courses/'+c.id+'.json?v='+c.version;
 const artFile=(c,kind,n)=>c.images+kind+String(n).padStart(2,'0')+'.webp?v='+c.version;
 const clipFile=(c,h)=>c.media+String(h.n).padStart(2,'0')+'.mp4?v='+(h.videoVersion||h.size);
 const movieStore=c=>'mgj-'+c.id+'-movies-1';
-const courseAssets=c=>c.images?Array.from({length:18},(_,i)=>[artFile(c,'h',i+1),artFile(c,'p',i+1)]).flat():[];
+const courseAssets=c=>c.images?Array.from({length:18},(_,i)=>['h','p','t'].map(kind=>artFile(c,kind,i+1))).flat():[];

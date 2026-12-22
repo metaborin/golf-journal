@@ -6,6 +6,7 @@ let course,holes=[],movieCacheName;
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
 const timeCode=t=>Math.floor(t/60)+':'+num(Math.floor(t%60));
 const iconPaths = {
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m11 7h-4M12 23v-4M1 12h4"/>',
   green:'<path d="M11 14V2l9 3-9 3"/><path d="M8 10c-4 .7-6 3-6 5.5C2 19 6.2 22 12 22s10-2.7 10-6.5c0-2.4-2-4.5-6.2-5.4"/><path d="M8.5 15c.5 1.5 4.5 1.5 5 0"/>',
   score:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 8h16m-11 0v13m3.5-9H16m-3.5 5H16"/>',
   club:'<path d="M6 3l5 16q.8 2 3 2h6v-5l-9 1M5 3l2-.7 2.5 7-2.5.8Z"/><circle cx="17.8" cy="8" r="2.8"/>',
@@ -74,9 +75,11 @@ const totalOf=(list,key)=>list.every(h=>h[key])?list.reduce((v,h)=>v+h[key],0):n
 const yardsText=list=>totalOf(list,'yards')?.toLocaleString('en-US')??'—';
 const parText=list=>totalOf(list,'par')??'—';
 const specs=h=>'PAR '+(h.par??'—')+'　'+(h.yards??'—')+' Y';
-const guideModes=[['guide','攻略動画'],['terrain','高低差'],['green','グリーン']];
+const guideModes=[['guide','攻略動画'],['tactics','作戦'],['terrain','高低差'],['green','グリーン']];
+const panelByRoute={hole:'guide',plan:'tactics',green:'green',profile:'terrain'};
 function allowedModes(h){
-  return guideModes.filter(([name])=>name==='guide'?hasFilm(h):name==='terrain'?!!h.terrain:!!h.green||course.personal);
+  const present={guide:hasFilm(h),tactics:h.tactics,terrain:h.terrain,green:h.green||course.personal};
+  return guideModes.filter(([name])=>present[name]);
 }
 function showCards(){
   document.querySelectorAll('[data-nine]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.nine)===nine));
@@ -97,7 +100,10 @@ function showCards(){
       <span class="card-text"><span class="card-top">${meta}${h.terrain?terrainGuide.card(h):''}</span>
       <span class="card-title">${escapeText(h.name)}</span><span class="rowplan">${escapeText(h.plan)}</span></span>
      </button>
-     ${green?`<button class="green-shortcut" data-green="${h.n}" aria-label="${h.n}番 グリーン図　${escapeText(green.title)} ${dimensions(green)} ${slopeNote(green)}">${icon('green')}<span>${escapeText(green.title)}${green.estimated&&!green.slope?'（推定）':''}</span>${icon('next')}</button>`:''}
+     <div class="hole-links">
+      ${h.tactics?`<button class="plan-shortcut" data-plan="${h.n}" aria-label="${h.n}番の狙いと3つの作戦">${icon('target')}作戦</button>`:''}
+      ${green?`<button class="green-shortcut" data-green="${h.n}" aria-label="${h.n}番 グリーン図　${escapeText(green.title)} ${dimensions(green)} ${slopeNote(green)}">${icon('green')}<span>${escapeText(green.title)}${green.estimated&&!green.slope?'（推定）':''}</span>${icon('next')}</button>`:''}
+     </div>
     </article>`;
   }).join('');
   $('total').textContent=section+'　'+yardsText(list)+' Y　PAR '+parText(list);
@@ -116,7 +122,9 @@ document.querySelectorAll('[data-nine]').forEach(el=>el.onclick=()=>switchNine(N
 $('otherNine').onclick=()=>{switchNine(1-nine);$('library').scrollIntoView()};
 $('holeCards').onclick=e=>{
   const hole=e.target.closest('[data-n]'),green=e.target.closest('[data-green]'),mark=e.target.closest('[data-mark]');
-  if(green)openHole(Number(green.dataset.green),false,false,false,'green');
+  const plan=e.target.closest('[data-plan]');
+  if(plan)openHole(Number(plan.dataset.plan),false,false,false,'tactics');
+  else if(green)openHole(Number(green.dataset.green),false,false,false,'green');
   else if(hole)openHole(Number(hole.dataset.n));
   else if(mark)notebook.focusHole(Number(mark.dataset.mark));
 };
@@ -192,7 +200,7 @@ function sceneTitle(h){
   return mode==='green'?(h.green?.title||h.n+'番のグリーンメモ'):mode==='terrain'?h.n+'番のコース断面図':h.name;
 }
 function holeHash(n,panel){
-  const label={green:'green',terrain:'profile',guide:'hole'}[panel];
+  const label=Object.keys(panelByRoute).find(key=>panelByRoute[key]===panel);
   return linkFor(label+'-'+num(n));
 }
 function setGuideOnly(on){
@@ -201,7 +209,7 @@ function setGuideOnly(on){
   $('mediaControls').hidden=on;
   $('direct').hidden=on;
   $('screen').classList.toggle('guideOnly',on);
-  $('chapters').querySelectorAll('button').forEach(b=>b.disabled=on);
+  player.querySelectorAll('.chapters button, .choice-list button').forEach(b=>b.disabled=on);
   player.querySelectorAll('.scene-link[data-scene]').forEach(b=>b.hidden=on);
 }
 
@@ -254,11 +262,12 @@ function displayPanel(next,updateUrl=true){
     b.setAttribute('aria-pressed',b.dataset.panel===mode);
   }
   $('strategy').hidden=mode!=='guide';
+  $('targetBoard').hidden=$('tacticsPanel').hidden=mode!=='tactics';
   $('terrainPanel').hidden=mode!=='terrain';
   $('greenPanel').hidden=mode!=='green';
-  $('screen').hidden=!hasFilm(h);
+  $('screen').hidden=!hasFilm(h)||mode==='tactics';
   $('movieTitle').textContent=sceneTitle(h);
-  document.title=current+'番 '+(mode==='green'?'グリーン':mode==='terrain'?'高低差':h.name)+'｜'+course.name;
+  document.title=current+'番 '+(mode==='guide'?h.name:guideModes.find(([id])=>id===mode)[1])+'｜'+course.name;
   $('continuous').hidden=mode!=='guide';
   $('readPosition').hidden=mode==='guide';
   $('readPosition').textContent=current+' / '+holes.length;
@@ -284,6 +293,7 @@ function openHole(n,continuous=false,play=true,route=false,panel='guide'){
   $('meta').textContent=course.shortName+'　/　'+course.tee+'ティー　・　'+prefix+' '+num(n);
   if(h.terrain)terrainGuide.panel(h);
   greenPanel(h);
+  tacticsGuide.render(h);
   if(hasFilm(h)){
     $('plan').textContent=h.plan;
     $('detail').textContent=h.note;
@@ -307,6 +317,7 @@ function openHole(n,continuous=false,play=true,route=false,panel='guide'){
 $('panelTabs').onclick=e=>{
   const b=e.target.closest('[data-panel]');if(b)displayPanel(b.dataset.panel);
 };
+$('readTactics').onclick=()=>displayPanel('tactics');
 player.addEventListener('click',e=>{
   const step=e.target.closest('[data-scene]');
   if(!step||step.disabled||!preparePlayback())return;
@@ -417,7 +428,7 @@ function readRoute(){
   const page=named?named[2]:raw;
   const resume=!raw||page==='install'||(!course&&['score','journal','bag'].includes(page));
   const id=named?named[1]:resume?read('lastCourse',primaryCourse):primaryCourse;
-  const hole=/^(hole|green|profile)-(0?[1-9]|1[0-8])$/.exec(page);
+  const hole=/^(hole|plan|green|profile)-(0?[1-9]|1[0-8])$/.exec(page);
   return {id,page,hole,explicit:!!named};
 }
 async function routePage(refresh=false){
@@ -457,11 +468,11 @@ async function routePage(refresh=false){
   if(isClosing)player.close();
   if(!explicit&&id!==primaryCourse&&!hole&&(!page||Object.hasOwn(pages,page)))history.replaceState(null,'',linkFor(page||'course'));
   if(hole&&!change&&history.state?.fromApp){
-    openHole(Number(hole[2]),false,false,true,{hole:'guide',green:'green',profile:'terrain'}[hole[1]]);
+    openHole(Number(hole[2]),false,false,true,panelByRoute[hole[1]]);
     return;
   }
   if(hole){
-    page=({green:'greens',profile:'elevation',hole:'course'})[hole[1]];
+    page=({green:'greens',profile:'elevation',hole:'course',plan:'course'})[hole[1]];
     const n=Number(hole[2]);if((n>9?1:0)!==nine)switchNine(n>9?1:0);
   }
   const previous=activePage;
@@ -481,14 +492,14 @@ async function routePage(refresh=false){
   if(view==='course'&&course.personal)showCards();
   if(view==='score')notebook.resumeScore();
   if(!isClosing&&(change||previous!==view||!hole))window.scrollTo(0,0);
-  if(hole)openHole(Number(hole[2]),false,false,true,{hole:'guide',green:'green',profile:'terrain'}[hole[1]]);
+  if(hole)openHole(Number(hole[2]),false,false,true,panelByRoute[hole[1]]);
 }
 window.addEventListener('hashchange',()=>routePage());
 document.addEventListener('DOMContentLoaded',()=>{
   // A query link survives a first visit through an older, cached version of the app.
   const query=new URLSearchParams(location.search);
   const id=query.get('course'),view=query.get('view')||'course';
-  if(publishedCourses.some(c=>c.id===id)&&/^(?:course|greens|elevation|score|(?:hole|green|profile)-(?:0?[1-9]|1[0-8]))$/.test(view)){
+  if(publishedCourses.some(c=>c.id===id)&&/^(?:course|greens|elevation|score|(?:hole|plan|green|profile)-(?:0?[1-9]|1[0-8]))$/.test(view)){
     history.replaceState(null,'',location.pathname+linkFor(view,id));
   }
   terrainGuide.init();

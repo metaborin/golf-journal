@@ -16,7 +16,7 @@ const {courses,guideFile,artFile,clipFile,greenMap}=runInNewContext(js+'\n;({cou
 const index=read('index.html'),sw=read('sw.js');
 assert.equal(courses[0]?.id,'kishigawa','Keep the old hash links and record IDs stable');
 const used=new Set(),prefixes=new Set();
-function checkMedia(path,expected){
+function checkMedia(path,expected,h){
   const bytes=statSync(file(path)).size;
   assert(bytes>0&&bytes<100*1024*1024,'File size: '+path);
   if(expected===undefined)return;
@@ -27,6 +27,23 @@ function checkMedia(path,expected){
     readSync(fd,chunk,0,chunk.length,0);
     assert(chunk.includes('ftyp')&&chunk.indexOf('moov')>0&&chunk.indexOf('moov')<chunk.indexOf('mdat'),path+' needs faststart');
     assert(chunk.includes('avc1')&&chunk.includes('mp4a'),path+' video and audio');
+    if(h){
+      // Compare the embedded chapter table and presentation duration with the seek buttons.
+      const head=chunk.indexOf('mvhd'), table=chunk.indexOf('chpl');
+      assert(head>0&&chunk[head+4]===0&&table>0&&chunk[table+4]===1,path+' missing movie or chapter header');
+      const seconds=chunk.readUInt32BE(head+20)/chunk.readUInt32BE(head+16);
+      assert(Math.abs(seconds-h.duration)<.05,path+' duration mismatch');
+      assert.equal(chunk[table+12],h.starts.length,path+' chapter count');
+      const labels=['狙いと逃げ道','安全策','標準策','積極策'];
+      let pos=table+13;
+      for(const [i,start] of h.starts.entries()){
+        const at=Number(chunk.readBigUInt64BE(pos))/1e7;
+        assert(Math.abs(start-at)<.002,path+' chapter '+i+' starts at '+at);
+        const len=chunk[pos+8],title=chunk.toString('utf8',pos+9,pos+9+len);
+        if(i>=7)assert.equal(title,labels[i-7],path+' chapter '+i);
+        pos+=9+len;
+      }
+    }
   }finally{closeSync(fd)}
 }
 for(const [,path] of index.matchAll(/(?:src|href)="([^"]+\.(?:css|js)\?v=\d+)"/g)){
@@ -57,7 +74,15 @@ for(const c of courses){
     assert([3,4,5,6].includes(h.par)&&Number.isInteger(h.yards)&&h.yards>0,label+' invalid par or distance');
     assert(h.name&&h.plan&&h.note&&h.iron,label+' missing shot guide');
     assert(h.steps.length===3&&h.steps.every(a=>a.length===3&&a.every(v=>typeof v==='string'&&v)),label+' missing stage');
-    assert(h.starts.length===7&&h.starts[0]===0&&h.starts.every((n,i)=>Number.isFinite(n)&&n<h.duration&&(!i||n>h.starts[i-1])),label+' invalid chapter times');
+    assert(h.starts.length===11&&h.starts[0]===0&&h.starts.every((n,i)=>Number.isFinite(n)&&n<h.duration&&(!i||n>h.starts[i-1])),label+' invalid chapter times');
+    const tactics=h.tactics, text=s=>typeof s==='string'&&s.trim().length>0;
+    assert(tactics&&text(tactics.focus)&&text(tactics.recover),label+' missing shot focus or recovery');
+    const zones=tactics.zones;
+    assert(zones.length===3&&zones.every(([s,x,y])=>text(s)&&Number.isFinite(x)&&x>=0&&x<864&&Number.isFinite(y)&&y>=0&&y<810),label+' invalid aim, acceptable miss or hazard');
+    assert.equal(new Set(zones.map(z=>z[0])).size,3,label+' duplicate targets');
+    const choices=['safe','standard','attack'].map(k=>tactics[k]);
+    assert(choices.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(text)),label+' missing condition or action');
+    assert.equal(new Set(choices.map(pair=>pair[1])).size,3,label+' identical decisions');
     const g=h.green;
     assert(g.title&&g.aim&&g.fact&&g.outline.length===3&&g.outline.every(Number.isFinite),label+' invalid green');
     assert(g.bunkers.every(b=>b.length===5&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0),label+' bunker shape');
@@ -85,7 +110,10 @@ for(const c of courses){
       if(t.planY)assert(t.planY%5===0&&Number.isFinite(t.heights[t.planY/5]),label+' carry point');
     }
     checkMedia(artFile(c,'h',h.n));checkMedia(artFile(c,'p',h.n));
-    assert(Number.isInteger(h.size),label+' byte count');checkMedia(clipFile(c,h),h.size);
+    const mapPath=artFile(c,'t',h.n);
+    checkMedia(mapPath);
+    assert(readFileSync(file(mapPath)).subarray(8,12).equals(Buffer.from('WEBP')),label+' decision diagram');
+    assert(Number.isInteger(h.size),label+' byte count');checkMedia(clipFile(c,h),h.size,h);
     distances[Math.floor(i/9)]+=h.yards;pars[Math.floor(i/9)]+=h.par;bytes+=h.size;
   }
   if(id==='kishigawa'){
@@ -112,5 +140,7 @@ for(const c of courses){
     assert.deepEqual(list.filter(h=>h.green.waterPlay).map(h=>h.n),[2,9,10,11,12,15,16,18]);
     for(const name of ['course','greens','elevation'])checkMedia(c.images+name+'-qr.png');
   }
-  console.log(c.name,distances.join(' + ')+' Y','PAR '+pars.join(' + '),'18 videos, 18 diagrams, '+bytes+' bytes');
+  assert.equal(new Set(list.map(h=>h.tactics.recover)).size,18,id+' review duplicate recoveries');
+  assert.equal(new Set(list.map(h=>JSON.stringify([h.tactics.safe,h.tactics.standard,h.tactics.attack]))).size,18,id+' duplicate hole plans');
+  console.log(c.name,distances.join(' + ')+' Y','PAR '+pars.join(' + '),'18 videos, 198 chapters, 54 decisions, 18 risk maps, 18 greens, '+bytes+' bytes');
 }

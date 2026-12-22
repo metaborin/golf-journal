@@ -18,7 +18,7 @@ const libraryUI=(()=>{
     const res=await fetch(guideFile(c));
     if(!res.ok)throw Error('コースを取得できません');
     const list=await res.json();
-    if(list.length!==18||!list.every((h,i)=>h.n===i+1&&h.size>0&&h.starts?.length>=6&&h.green))throw Error('コースデータを確認してください');
+    if(list.length!==18||!list.every((h,i)=>h.n===i+1&&h.size>0&&h.starts?.length===11&&h.green&&h.tactics))throw Error('コースデータを確認してください');
     const result={...c,holes:list,hasTerrain:list.every(h=>h.terrain)};
     cache.set(id,result);return result;
   }

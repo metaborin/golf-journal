@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ゴルフ手帖">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="貴志川ゴルフ倶楽部といなみカントリークラブフジの白ティー攻略。グリーン図と高低差、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
+  <meta name="description" content="貴志川といなみの白ティー攻略。全ホールの狙い所と逃げ道を、図と音声付きの動画で。安全策・標準策・積極策、高低差、グリーン図、スコア記録と練習ノート。">
   <meta property="og:title" content="白ティーのコース攻略｜わたしのゴルフ手帖">
   <meta property="og:description" content="各ホールの攻略動画、グリーン図、高低差をひとつに。白ティーの距離とダフリ対策も確認できます。">
   <meta property="og:image" content="https://metaborin.github.io/golf-journal/art/cover.webp">
@@ -21,14 +21,16 @@
   <link rel="preload" href="art/cover.webp" as="image">
   <link rel="stylesheet" href="style.css?v=7">
   <link rel="stylesheet" href="guide.css?v=12">
-  <script src="course.js?v=12" defer></script>
+  <link rel="stylesheet" href="tactics.css?v=1">
+  <script src="course.js?v=13" defer></script>
   <script src="green-map.js?v=12" defer></script>
   <script src="terrain.js?v=7" defer></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
+  <script src="tactics.js?v=1" defer></script>
   <script src="journal.js?v=7" defer></script>
-  <script src="library.js?v=12" defer></script>
+  <script src="library.js?v=13" defer></script>
   <script src="pwa.js?v=9" defer></script>
-  <script src="offline.js?v=7" defer></script>
+  <script src="offline.js?v=8" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
@@ -104,6 +106,7 @@
    <p id="teeNote" hidden></p>
    <p><span data-source></span>でティーの距離や地形を確認しました。ホール図とグリーン図は位置関係を示す独自の模式図です。縮尺は一定ではありません。表紙はイメージです。</p>
    <p>冬の1Wはランを含めて210〜220Yを想定。残り距離は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。動画の音声は日本語の合成音声です。</p>
+   <div class="tactic-sources" data-planning-sources></div>
    <p id="paperLinks" hidden>印刷用の早見表（各A4・2ページ）<br><a data-sheet="greens" target="_blank" rel="noopener">グリーンと攻め方（PDF）</a>　<a data-sheet="elevation" target="_blank" rel="noopener">高低差と残り距離（PDF）</a></p>
    <p id="courseFoot"><a href="#elevation">高低差の推定方法</a>　<a href="#greens">グリーン図の見方</a></p>
   </details>
@@ -216,13 +219,14 @@
  </div>
  <div id="panelTabs" role="group" aria-label="ホール情報" class="segmented">
     <button data-panel="guide"><i data-icon="play"></i><span>攻略動画</span></button>
+    <button data-panel="tactics"><i data-icon="target"></i>作戦</button>
     <button data-panel="terrain" id="jumpProfile"><i data-icon="profile"></i>高低差</button>
     <button data-panel="green"><i data-icon="green"></i>グリーン</button>
  </div>
  <div class="playerScroll">
   <div class="screen" id="screen">
    <video id="movie" playsinline controls preload="none" aria-label="ホール攻略動画"></video>
-   <p id="missingMovie" role="status" hidden>動画は未保存です。圏外でもグリーン・高低差・攻略メモを確認できます。</p>
+   <p id="missingMovie" role="status" hidden>動画は未保存です。圏外でも作戦・グリーン・高低差・攻略メモを確認できます。</p>
    <div class="controls" id="mediaControls" hidden>
     <button id="pause" aria-label="再生"><i data-icon="play"></i></button>
     <input id="seek" type="range" min="0" max="30" step="0.05" value="0" aria-label="再生位置">
@@ -232,14 +236,21 @@
     <button id="expand" aria-label="全画面"><i data-icon="full"></i></button>
    </div>
   </div>
+  <section id="targetBoard" hidden aria-label="狙いと逃げ道"></section>
   <div class="info">
    <div class="eyebrow" id="meta"></div><h2 id="movieTitle"></h2>
    <div id="strategy">
     <p class="plan" id="plan"></p>
+    <button class="plan-link" id="readTactics" hidden><i data-icon="target"></i>狙いと3つの作戦を見る<i data-icon="next"></i></button>
     <div id="chapterLinks" class="inline"></div>
     <div class="chapters" id="chapters"></div>
+    <div id="decisionLinks"></div>
     <p id="detail"></p>
     <aside class="ironNote"><div class="tip-top"><strong>ダフリ対策</strong><button type="button" class="scene-link" data-scene="5"><i data-icon="play"></i>対策を再生</button></div><p id="iron"></p></aside>
+   </div>
+   <div id="tacticsPanel" hidden>
+    <div id="choices"></div>
+    <details id="planningNotes" class="tactic-sources"><summary>作戦の考え方とBONちゃんの参考動画</summary><div data-planning-sources></div></details>
    </div>
    <div id="terrainPanel" hidden></div>
    <div id="greenPanel" hidden></div>
