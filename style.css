@@ -390,3 +390,131 @@ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding
 #chapters button:disabled{opacity:1;cursor:default}
 #chapters button:disabled b{display:none}
 @media(max-width:720px){.guideOnly video{max-height:48dvh}}
+
+/* 白ティーからの推定高低差とコース断面図 */
+.library-note,.relief-link,.hole-grade,.relief-top,.drive-row,.drive-options,.range-row,.profile-title,.elev-result,.graph-foot,.tip-top,.scene-link,.relief-key{display:flex;align-items:center}
+.library-note{gap:8px 16px;flex-wrap:wrap}
+.relief-link{padding:9px 16px;min-height:44px;gap:8px;color:var(--pine);background:#e6eddf;border-radius:11px;font-weight:700;line-height:1.5;white-space:nowrap}
+.relief-link:hover{background:#d7e6d0}
+.relief-link svg:last-child{width:16px;margin-left:auto}
+.hole-grade{gap:6px;font-weight:500;font-size:13px;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums}
+.hole-grade em,.route-alert{color:#893b18;font-style:normal;font-weight:700}
+.hole-grade em{font-size:11px;background:#faebd8;padding:1px 5px;border-radius:4px}
+.rise{color:#a03d1c}
+.fall{color:#145c8b}
+.level{color:#466457}
+#elevation,#terrainPanel{font-variant-numeric:tabular-nums}
+.relief-top,.drive-row,.profile-title,.graph-foot,.tip-top{justify-content:space-between;gap:9px}
+.relief-top .eyebrow{margin-bottom:0;letter-spacing:.08em}
+.relief-intro{font-size:15px;color:var(--muted)}
+#compareDrive{padding:16px 19px;border-radius:14px;margin:22px 0 12px;background:#e6eddf}
+#compareDrive p{font-size:13px;margin-top:6px;color:#365443}
+.drive-row>span{font-size:15px;font-weight:700;line-height:1.5}
+.drive-row small{display:block;font-size:12px;font-weight:500}
+.drive-options{gap:5px}
+.drive-options button,.range-row button{font-weight:700;font-size:14px;color:var(--pine);background:#fffef9;border:1px solid #afc3b5;padding:9px 15px;white-space:nowrap;min-height:42px;border-radius:9px}
+.drive-options button:hover,.range-row button:hover{border-color:var(--pine)}
+.drive-options button[aria-pressed=true]{background:var(--pine);color:#fffef3;border-color:var(--pine)}
+.relief-key{gap:8px 20px;flex-wrap:wrap;color:var(--muted);font-size:14px;line-height:1.45}
+.relief-key span:first-child,.relief-key span:nth-child(2){font-weight:700}
+#terrainTables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:16px 0}
+.nine-relief{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffef9}
+.nine-relief h2{font:700 20px/1.4 var(--serif);padding:10px 15px;background:var(--pine);color:var(--paper)}
+.nine-relief h2 span{font:600 13px/1.3 var(--sans);margin-left:9px;color:#d6e3cd}
+.relief-columns,.relief-row{display:grid;grid-template-columns:.9fr 1.35fr 1fr 1.25fr 1.15fr 13px;align-items:center;gap:6px;width:100%;text-align:right;white-space:nowrap;padding:7px 13px}
+.relief-columns{font-size:12px;color:#475b4b;background:#f0f3ea;font-weight:700}
+.relief-columns span:first-child,.tn{text-align:left}
+.relief-columns span:nth-child(2){text-align:center}
+.relief-row{font-size:16px;min-height:63px;border-top:1px solid #dfe6db}
+.relief-row:focus-visible{outline-offset:-3px}
+.relief-row:hover{background:#f0f5eb}
+.relief-row>svg:last-child{width:14px;color:#5c8269}
+.mini-track{width:100%;height:auto;max-height:40px}
+.tn{font:700 19px/1.3 var(--serif)}
+.tn small{display:block;color:#536857;font:600 12px/1.45 var(--sans)}
+.tn sup{font:700 12px/1.2 var(--sans);color:#a03d1c;margin-left:2px}
+#terrainPanel{background:#f2f5ec;margin:14px 0 16px;border:1px solid #cedacb;border-radius:15px;padding:15px;scroll-margin-top:10px}
+.profile-title{margin:0 0 10px;line-height:1.4}
+.profile-title h3{margin:0;font:700 15px/1.5 var(--sans)}
+.profile-title>span{font-size:16px;font-weight:700}
+.route-alert{background:#fff0dc;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;margin:2px 0 10px}
+.big-track{width:100%;height:auto;overflow:visible;fill:var(--deep);font-size:13px;font-weight:700;font-family:var(--sans)}
+.big-track .tick{font-size:11px;fill:#516557;font-weight:500}
+.big-track .point-z{font-size:13px;fill:#425d4b;font-weight:600}
+.elev-result{background:#fffefb;border:1px solid #d8e0d4;border-radius:10px;margin:10px 0 14px;padding:10px 1px}
+.elev-result span{width:50%;text-align:center;font-size:13px;color:#47604d;line-height:1.55}
+.elev-result span+span{border-left:1px solid var(--line)}
+.elev-result b{display:block;font-size:18px;font-weight:700}
+.elev-result b:not([class]){color:var(--deep)}
+.elev-result .par3-cue{font-size:14px;padding:0 8px;color:var(--pine);font-weight:700}
+#terrainPanel .drive-row{flex-wrap:wrap}
+#terrainPanel .drive-row>span{font-size:13px}
+#terrainPanel .drive-row small{font-size:11px}
+#terrainPanel .drive-options{flex:1}
+#terrainPanel .drive-options button{flex:1;padding:8px 6px;font-size:13px}
+.custom-drive,.data-note,.graph-foot{font-size:12px;line-height:1.6;color:var(--muted)}
+.custom-drive summary,.data-note summary{padding:9px 0}
+.data-note summary{padding-bottom:0}
+.data-note p{margin:6px 0 0;font-size:13px}
+.data-note a{text-decoration:underline;text-underline-offset:3px}
+.range-row{gap:10px}
+.range-row button{width:42px;padding:6px;font-size:19px}
+.range-row input[type=range]{flex:1;border:none;min-width:0;min-height:40px;padding:0;accent-color:var(--pine);background:transparent;cursor:pointer}
+.custom-drive p{margin:6px 0 10px}
+.graph-foot{padding-top:8px;border-top:1px solid #d0ddcb}
+.scene-link{gap:5px;min-height:38px;white-space:nowrap;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:700;color:var(--pine);background:#e1eadb}
+.scene-link svg{width:12px}
+.scene-link:hover,.scene-link[aria-current]{background:var(--pine);color:var(--paper)}
+#jumpProfile{display:none}
+@media(max-width:720px) and (orientation:portrait){
+ #jumpProfile{display:flex;margin-left:auto;margin-right:10px;min-height:35px;padding:6px 12px;font-size:13px}
+}
+#upgradeMovies{gap:6px 12px;flex-wrap:wrap;font-size:13px}
+.tip-top{margin-bottom:6px}
+.ironNote strong{font-size:15px}
+#replaceHint{padding:9px 12px;border-radius:9px;margin-bottom:10px;background:#fcf0d7;color:#6d411e;font-size:14px}
+@media(max-width:980px){
+ .relief-row{font-size:14px}
+ .relief-row,.relief-columns{padding-inline:10px;gap:4px}
+}
+@media(max-width:839px){
+ #terrainTables{grid-template-columns:1fr}
+ .relief-row{font-size:16px}
+}
+@media(max-width:720px){
+ #elevation{padding-top:12px}
+ .library-note{display:grid;gap:7px}
+ .relief-link{width:100%;font-size:14px}
+ #compareDrive{padding:12px 14px;margin:14px 0 12px}
+ .drive-options button{padding:8px 11px}
+ .drive-row>span{font-size:13px}
+ .relief-intro{font-size:14px}
+ .relief-key{gap:5px 12px;font-size:12px}
+ #terrainPanel{padding:12px}
+ #terrainPanel .drive-row>span,#terrainPanel .drive-options{flex-basis:100%}
+ #terrainPanel .drive-row small{display:inline;margin-left:6px}
+ .hole-grade{font-size:12px;flex-wrap:wrap;gap:2px 5px}
+}
+@media(max-width:460px){
+ .relief-columns{font-size:11px}
+ .relief-row{font-size:14px}
+ .relief-row,.relief-columns{padding-inline:8px;gap:4px;grid-template-columns:.85fr 1.13fr 1fr 1.2fr 1.1fr 11px}
+ .relief-top .eyebrow{letter-spacing:0;font-size:11px}
+ #compareDrive .drive-row{flex-wrap:wrap}
+ #compareDrive .drive-row small{display:inline;margin-left:6px}
+ #compareDrive .drive-options{width:100%}
+ #compareDrive .drive-options button{flex:1}
+}
+@media(max-width:365px){
+ .tn{font-size:16px}
+ .relief-row,.relief-columns{padding-inline:6px;gap:3px}
+ .relief-row{font-size:13px}
+ .relief-columns{font-size:10px}
+ .elev-result b{font-size:15px}
+ .relief-top .more{font-size:12px;gap:3px}
+ .profile-title>span{font-size:14px}
+ .hole-grade{font-size:11px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #terrainPanel .drive-row{flex-wrap:wrap}
+}

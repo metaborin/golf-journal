@@ -1,13 +1,14 @@
 'use strict';
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-kishigawa-shell-';
-const shell=shellPrefix+'3';
+const shell=shellPrefix+'4';
 const movies='mgj-kishigawa-movies-1';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
-const core=['./','index.html','style.css','app.js','journal.js','offline.js','pwa.js','course.js','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
+const core=['./','index.html','style.css?v=4','app.js?v=4','journal.js','offline.js?v=4','pwa.js','course.js?v=4','terrain.js?v=4','posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png','art/apple-touch-icon.png','art/maskable-512.png','art/qr.png','art/cover.webp'];
 for(let i=1;i<=18;i++){
-  for(const prefix of ['h','p'])core.push('art/'+prefix+String(i).padStart(2,'0')+'.webp');
+  const number=String(i).padStart(2,'0');
+  core.push('art/h'+number+'.webp','art/p'+number+'.webp?v=4');
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(shell);
@@ -19,12 +20,12 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const upgrading=keys.some(n=>n.startsWith(shellPrefix)&&n!==shell);
   await Promise.all(keys.filter(n=>n.startsWith(shellPrefix)&&n!==shell).map(n=>caches.delete(n)));
   await self.clients.claim();
-  // Older cached pages have no install UI. Refresh only an explicit install link.
+  // Refresh explicit links that older shells cannot open. Do not interrupt a round or a draft.
   if(upgrading){
     const pages=await self.clients.matchAll({type:'window'});
     // A navigation may need this worker to finish activating before it can load.
     for(const p of pages){
-      if(p.url===base+'?install=1'||p.url===base+'#install')p.navigate(p.url).catch(()=>{});
+      if(p.url===base+'?install=1'||p.url===base+'#install'||p.url===base+'#elevation')p.navigate(p.url).catch(()=>{});
     }
   }
 })()));

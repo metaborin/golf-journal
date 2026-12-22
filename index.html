@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ゴルフ手帖">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="貴志川ゴルフ倶楽部、白ティー全18ホールのショート動画。冬の飛距離に合わせた攻略、スコア記録と練習ノート。">
+  <meta name="description" content="貴志川ゴルフ倶楽部の白ティー全18ホールを攻略。高低差とコース断面図、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
   <meta property="og:title" content="貴志川ゴルフ倶楽部の18ホール攻略｜わたしのゴルフ手帖">
-  <meta property="og:description" content="白ティーの狙いどころを、1ホール約25秒で。日本語の音声と字幕付き。">
+  <meta property="og:description" content="打ち上げ・打ち下ろしとダフリ対策を1ホール約40秒で。日本語の音声と字幕付き。">
   <meta property="og:image" content="https://metaborin.github.io/golf-journal/art/cover.webp">
   <meta property="og:type" content="website">
   <title>貴志川ゴルフ倶楽部｜わたしのゴルフ手帖</title>
@@ -19,12 +19,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="art/cover.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script src="course.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="course.js?v=4" defer></script>
+  <script src="terrain.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
   <script src="journal.js" defer></script>
   <script src="pwa.js" defer></script>
-  <script src="offline.js" defer></script>
+  <script src="offline.js?v=4" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
@@ -43,6 +44,7 @@
 <main class="wrap">
  <div class="notice" role="status" id="connection" hidden></div>
  <div class="notice" id="updateNotice" hidden><span>新しいバージョンが使えます。</span><button class="more" id="reloadApp">再読み込み</button></div>
+ <div class="notice" id="upgradeMovies" hidden><span>保存した動画に旧版があります</span><button class="more" id="manageUpgrade">新版を確認</button></div>
  <section id="course" class="view">
   <div class="hero">
     <div class="kicker"><span class="dash"></span>WAKAYAMA<span class="sl">/</span>和歌山県 紀の川市</div>
@@ -66,7 +68,10 @@
       </div>
     </div>
   </div>
-  <div class="library-note" id="summary">冬のドライバーは210〜220Yを想定。ダフリに備え、次を打ちやすい場所に刻むプランです。</div>
+  <div class="library-note" id="summary">
+    <a class="relief-link" href="#elevation"><i data-icon="profile"></i>全18ホールの高低差<i data-icon="next"></i></a>
+    <span>白ティーからの推定値。冬の1Wは210〜220Yを想定。</span>
+  </div>
   <div id="holeCards" class="cards"></div>
   <noscript>動画と記録機能を利用するにはJavaScriptを有効にしてください。<a href="media/kishigawa-01.mp4">1番の動画を開く</a></noscript>
   <div class="end-nine"><span id="total"></span><button class="outline" id="otherNine"></button></div>
@@ -83,6 +88,22 @@
   <details class="about"><summary>距離の見方と出典</summary>
    <p>白ティーの距離・パー・HDCPと地形の確認には<a target="_blank" rel="noopener" href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout">PGM公式コースガイド</a>を使用。OUTは2,945Y、INは3,152Y。攻略案は個人向けです。各ホールの図は位置関係を示す独自の模式図で、地形やOB境界の実測図ではありません。表紙はイメージイラストです。</p>
    <p>1Wの210〜220Yはランを含む想定です。残り距離の例は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。音声は日本語の合成音声です。</p>
+   <p>断面図は国土地理院の<a href="https://maps.gsi.go.jp/development/hyokochi.html" target="_blank" rel="noopener">標高タイル</a>を加工した概算です。3・8・16番はティー位置の推定に特に注意してください。<a href="#elevation">高低差一覧で推定方法を確認</a></p>
+  </details>
+ </section>
+ <section class="view sub" id="elevation" hidden>
+  <div class="relief-top"><span class="eyebrow">貴志川ゴルフ倶楽部　/　白ティー</span><a class="more" href="#course"><i data-icon="prev"></i>攻略動画</a></div>
+  <h1>全18ホールの高低差</h1>
+  <p class="relief-intro">ホール番号を選ぶと断面図が開きます。上り・下りはグリーン中央までの推定値です。</p>
+  <div id="compareDrive"></div>
+  <p class="relief-key"><span class="rise">＋ 上り</span><span class="fall">− 下り</span><span>※ 3・8・16番は推定位置に注意</span></p>
+  <div id="terrainTables"></div>
+  <p class="help">残り距離は白ティーの表示距離から想定飛距離を引いた目安です。パー5の高低差はグリーンまでの残り区間全体を示します。パー3は全体のみ表示します。</p>
+  <details class="about" id="terrainSources">
+   <summary>断面図の見方と推定方法</summary>
+   <p>白ティーの候補からグリーン中央付近までの経路を、<a href="https://booking.pacificgolf.co.jp/?cc_id=94&amp;p=guide.course_layout" target="_blank" rel="noopener">PGM公式ガイド</a>と国土地理院の<a href="https://maps.gsi.go.jp/#16/34.23326/135.30304/&amp;base=seamlessphoto&amp;ls=seamlessphoto&amp;disp=1" target="_blank" rel="noopener">空中写真</a>で推定しました。3・8・16番は経路と公称距離の差が10Yを超えます。</p>
+   <p>国土地理院の<a href="https://maps.gsi.go.jp/development/hyokochi.html" target="_blank" rel="noopener">標高タイル</a>を加工。約1mメッシュのDEM1Aから5Yごとに半径約3m以内の標高の中央値を求め、白ティー候補・グリーン・210〜220Yの主な地点はDEM5Aでも照合しました。高低差は丸める前の標高から算出しています。</p>
+   <p>断面図の横軸は推定した経路に沿った距離です。縦方向はホールごとに拡大しています。池など、十分な標高データがない区間は空白です。高低差と足元の傾きは別々に確認し、数mの差は目安として、当日の位置や現地表示を優先してください。</p>
   </details>
  </section>
  <section class="view sub" id="score" hidden>
@@ -128,11 +149,11 @@
  <a href="https://github.com/metaborin/golf-journal" target="_blank" rel="noopener">GitHub<i data-icon="ext"></i></a>
 </footer>
 <dialog id="player" aria-labelledby="movieName">
- <div class="playerTop"><span id="movieName"></span><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
+ <div class="playerTop"><span id="movieName"></span><button class="scene-link" type="button" id="jumpProfile" aria-controls="terrainPanel">断面図へ</button><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
  <div class="playerScroll">
   <div class="screen" id="screen">
    <video id="movie" playsinline controls preload="none" aria-label="ホール攻略動画"></video>
-   <p id="missingMovie" role="status" hidden>この動画は未保存です。圏外でもコース図と攻略メモは確認できます。</p>
+   <p id="missingMovie" role="status" hidden>最新版の動画は未保存です。圏外でも断面図と攻略メモを確認できます。</p>
    <div class="controls" id="mediaControls" hidden>
     <button id="pause" aria-label="再生"><i data-icon="play"></i></button>
     <input id="seek" type="range" min="0" max="30" step="0.05" value="0" aria-label="再生位置">
@@ -144,10 +165,11 @@
   </div>
   <div class="info">
    <div class="eyebrow" id="meta"></div><h2 id="movieTitle"></h2>
+   <div id="terrainPanel" tabindex="-1"></div>
    <p class="plan" id="plan"></p>
    <div class="chapters" id="chapters"></div>
    <p id="detail"></p>
-   <aside class="ironNote"><strong>ダフリ対策</strong><p id="iron"></p></aside>
+   <aside class="ironNote"><div class="tip-top"><strong>ダフリ対策</strong><button type="button" class="scene-link" data-scene="5"><i data-icon="play"></i>対策を再生</button></div><p id="iron"></p></aside>
    <div class="inline"><a class="more" id="direct" download><i data-icon="down"></i>MP4保存</a><button class="more" id="link"><i data-icon="share"></i>リンクをコピー</button></div>
    <p class="help">図は縮尺不同。距離と安全は必ず現地で確認してください。</p>
   </div>
@@ -201,6 +223,7 @@
  <div class="playerTop"><h2 id="saveTitle">オフライン保存</h2><button aria-label="閉じる" class="close" data-close><i data-icon="x"></i></button></div>
  <div class="saveContents">
   <p class="shellState" id="shellState" role="status">オフライン利用の準備中です…</p>
+  <p id="replaceHint" hidden></p>
   <p>貴志川の攻略動画18本をこの端末に保存します。通信のよい場所で、完了まで画面を開いてください。</p>
   <progress max="18" value="0" id="progress"></progress>
   <p id="status" role="status"></p>

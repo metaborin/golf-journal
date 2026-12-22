@@ -4,6 +4,7 @@ const num = n => String(n).padStart(2,'0');
 const videoFile = n => 'media/kishigawa-' + num(n) + '.mp4?v=' + holes[n-1].size;
 const movieCacheName='mgj-kishigawa-movies-1';
 const iconPaths = {
+  profile:'<path d="M2 19 8 9l3 5 5-9 6 14ZM14 10l2 2 2-2"/>',
   install:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 11h6m-3-3v6m-1 5h2"/>',
   iosshare:'<path d="M12 15V2m-4 4 4-4 4 4M8 10H4v12h16V10h-4"/>',
   pause:'<path d="M7 5v14M17 5v14" stroke-width="5" stroke-linecap="butt"/>',
@@ -54,19 +55,19 @@ function fileDownload(data,type,name){
 let nine=read('nine',0)===1?1:0;
 let layout=read('view','grid')==='list'?'list':'grid';
 const player=$('player'),movie=$('movie');
-let current=1;
+let current=1,readingProfile=false;
 function showCards(){
   document.querySelectorAll('[data-nine]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.nine)===nine));
   const list=holes.slice(nine*9,nine*9+9);
   const section=nine?'IN':'OUT';
   const box=$('holeCards');
   box.innerHTML=list.map(h=>`
-    <button class="hole" data-n="${h.n}" aria-label="${h.n}番の動画を再生　パー${h.par}　${h.yards}ヤード　${h.name}">
+    <button class="hole" data-n="${h.n}" aria-label="${h.n}番の動画を再生　パー${h.par}　${h.yards}ヤード　${h.name}　${terrainGuide.label(h)}">
      <span class="thumb"><img alt="" src="art/h${num(h.n)}.webp" width="720" height="405" loading="${h.n%9>3?'lazy':'eager'}">
      <span class="no">${num(h.n)}</span><span class="play">${icon('play')}</span>
      <span class="duration">0:${num(Math.round(h.duration))}</span></span>
      <span class="card-text"><span class="card-meta"><span class="index">H${num(h.n)}</span>PAR ${h.par}<i></i>${h.yards} Y</span>
-     <span class="card-title">${h.name}</span><span class="rowplan">${h.plan}</span></span>
+     <span class="card-title">${h.name}</span>${terrainGuide.card(h)}<span class="rowplan">${h.plan}</span></span>
     </button>`).join('');
   $('total').textContent=section+'　'+(nine?'3,152':'2,945')+' Y　PAR 36';
   $('otherNine').innerHTML=(nine?'OUT 1–9番へ':'IN 10–18番へ')+icon('next');
@@ -99,6 +100,7 @@ function setGuideOnly(on){
   $('direct').hidden=on;
   $('screen').classList.toggle('guideOnly',on);
   $('chapters').querySelectorAll('button').forEach(b=>b.disabled=on);
+  player.querySelectorAll('.scene-link[data-scene]').forEach(b=>b.hidden=on);
 }
 let movieRequest=0;
 async function loadMovie(n,play){
@@ -120,10 +122,10 @@ async function loadMovie(n,play){
 window.addEventListener('online',()=>{
   if(player.open&&(!$('missingMovie').hidden||movie.error))loadMovie(current,false);
 });
-function openHole(n,continuous=false,play=true,route=false){
+function openHole(n,continuous=false,play=true,route=false,showTerrain=false){
   if(n<1||n>18||!Number.isInteger(n))return;
   const h=holes[n-1];
-  current=n;
+  current=n;readingProfile=showTerrain;
   const hash='#hole-'+num(n);
   if(!route){
     if(player.open)history.replaceState(history.state,'',hash);
@@ -139,8 +141,9 @@ function openHole(n,continuous=false,play=true,route=false){
   $('plan').textContent=h.plan;
   $('detail').textContent=h.note;
   $('iron').textContent=ironTips[n-1];
+  terrainGuide.panel(h);
   $('chapters').innerHTML=h.steps.map(([k,a,b],i)=>`
-    <button data-step="${i+1}"><b>0:${num(Math.floor(h.starts[i+1]))}</b><span>${k}<small>${a}<br>${b}</small></span></button>`).join('');
+    <button data-step="${i+1}" data-scene="${i+2}"><b>0:${num(Math.floor(h.starts[i+2]))}</b><span>${k}<small>${a}<br>${b}</small></span></button>`).join('');
   $('seek').max=h.duration;
   $('seek').value=0;
   $('clock').textContent='0:00';
@@ -148,21 +151,24 @@ function openHole(n,continuous=false,play=true,route=false){
   $('next').innerHTML=n===18?'一覧へ':(n+1)+'番へ'+icon('next');
   $('direct').href=videoFile(n);$('direct').download='kishigawa-'+num(n)+'.mp4';
   movie.pause();
-  movie.poster='art/p'+num(n)+'.webp';
+  movie.poster='art/p'+num(n)+'.webp?v=4';
   movie.setAttribute('aria-label',n+'番 '+h.name+'　日本語音声・字幕付き');
   loadMovie(n,play);
   document.querySelector('.playerScroll').scrollTop=0;
   document.querySelector('.info').scrollTop=0;
+  if(showTerrain&&matchMedia('(max-width:720px) and (orientation:portrait)').matches){
+    $('terrainPanel').scrollIntoView({block:'start'});
+  }
 }
-$('chapters').onclick=e=>{
-  const step=e.target.closest('[data-step]');if(!step)return;
-  movie.currentTime=holes[current-1].starts[Number(step.dataset.step)];
+player.addEventListener('click',e=>{
+  const step=e.target.closest('[data-scene]');if(!step||step.disabled||!movie.hasAttribute('src'))return;
+  movie.currentTime=holes[current-1].starts[Number(step.dataset.scene)];
   document.querySelector('.playerScroll').scrollTop=0;tryPlay();
-};
+});
 movie.addEventListener('timeupdate',()=>{
   const stage=holes[current-1].starts.filter(s=>movie.currentTime>=s-.01).length-1;
-  $('chapters').querySelectorAll('button').forEach((el,i)=>{
-    if(stage===i+1)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+  player.querySelectorAll('[data-scene]').forEach(el=>{
+    if(stage===Number(el.dataset.scene))el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
   });
 });
 movie.addEventListener('ended',()=>{
@@ -171,9 +177,30 @@ movie.addEventListener('ended',()=>{
 movie.addEventListener('error',()=>{
   if(player.open&&movie.hasAttribute('src'))toast('再生できません。通信状態かオフライン保存の状況をご確認ください。',true);
 });
-$('previous').onclick=()=>openHole(current-1,$('autoplay').checked);
+function adjacentHole(n){
+  const continuous=$('autoplay').checked;
+  const quiet=readingProfile&&!continuous;
+  openHole(n,continuous,!quiet,false,quiet);
+}
+const playerScroll=player.querySelector('.playerScroll');
+function viewingProfile(){
+  return playerScroll.scrollTop>=$('screen').offsetHeight*.8;
+}
+playerScroll.addEventListener('scroll',()=>{
+  const label=viewingProfile()?'動画へ':'断面図へ';
+  if($('jumpProfile').textContent!==label)$('jumpProfile').textContent=label;
+},{passive:true});
+$('jumpProfile').onclick=()=>{
+  if(viewingProfile())playerScroll.scrollTop=0;
+  else{
+    movie.pause();
+    readingProfile=true;
+    $('terrainPanel').scrollIntoView({block:'start'});
+  }
+};
+$('previous').onclick=()=>adjacentHole(current-1);
 $('next').onclick=()=>{
-  if(current===18){switchNine(1);closePlayer()}else openHole(current+1,$('autoplay').checked);
+  if(current===18){switchNine(1);closePlayer()}else adjacentHole(current+1);
 };
 $('link').onclick=()=>copyText(location.href);
 function closePlayer(){
@@ -191,7 +218,7 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
     if(d===player)closePlayer();else d.close()
   }
 }));
-const pages={course:'貴志川ゴルフ倶楽部',score:'スコア記録',journal:'ゴルフノート',bag:'クラブ別の飛距離'};
+const pages={course:'貴志川ゴルフ倶楽部',elevation:'全18ホールの高低差',score:'スコア記録',journal:'ゴルフノート',bag:'クラブ別の飛距離'};
 function routePage(){
   const hash=location.hash.slice(1);
   const hole=/^hole-(0?[1-9]|1[0-8])$/.exec(hash);
@@ -206,30 +233,31 @@ function routePage(){
   document.title=pages[id]+'｜わたしのゴルフ手帖';
   document.querySelectorAll('main .view').forEach(el=>el.hidden=el.id!==id);
   document.querySelectorAll('nav a').forEach(el=>{
-    if(el.hash==='#'+id)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+    if(el.hash==='#'+(id==='elevation'?'course':id))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
   });
-  $('backup').hidden=id==='course';
+  $('backup').hidden=id==='course'||id==='elevation';
+  if(id==='elevation')terrainGuide.overview();
   if(!wasPlayer)window.scrollTo(0,0);
 }
 const ironTips=[
-  '145〜155Yを打つ前に、ボールが芝に沈んでいないか確認。沈んでいたら花道に目標を変える。',
-  '手前に入ると谷や右手前の砂に届く。芯に当たったときだけ越せる番手は避ける。',
-  '2打目を打つ前に、3打目で普段の振り幅を使える距離を決める。短い半端な距離を残さない。',
-  '上りのライから長いアイアンで届かせようと力まない。約100Yの刻みを選べるのがこのホールの余裕。',
-  '平らな場所に置けたら、3打目はいつもの振り幅で。ピンが手前でも砂ぎりぎりを狙わない。',
-  '刻んだ後に左足上がりが残ったら、素振りで芝に触れる位置を確認してから構える。',
-  '短い距離でも、途中で緩めて合わせにいかない。普段110Yを打つ振り幅を先に決める。',
-  '2打目は足場の傾きと芝の薄さを確認。砂がかかるピンへ直接向けず、入り口に目標を置く。',
-  'ラフから出すときは、長いアイアンで距離まで取り戻そうとせず、次を打ちやすい場所へ。',
-  '上りで手前の砂が効く。普段のキャリーで余裕がなければ、バンカーの手前に目標を置き直す。',
-  '2打目で長い番手が必要なら、手前を叩いた球がどこまで行くかも考えて、右の花道を使う。',
-  '3打目は砂の手前ぎりぎりまで進めず、4打目でいつものウェッジの振り幅を使える位置に止める。',
-  '170Y以上残り、足元が傾いていれば、左手前の平らな場所を次の目標にする。',
-  '谷を越したくても球を上げようとせず、いつもの振り幅で届くクラブを選ぶ。',
-  '木がかかるときは、無理に球を低く抑えず、次に普通の構えで振れる位置に出す。',
-  '残り約100Yの上り。手前の砂までの距離を確認し、強振しなくてよい番手を選ぶ。',
-  '手前に外して花道が使えるなら、ウェッジで上げる前にパターで転がせるかを見る。',
-  '疲れる終盤は、2打目で飛ばしすぎず平らな場所へ。手前の砂越えが不安なら4打で乗せる。'
+  'ティーからは下りでも、2打目は足元を見直す。球が芝に沈んでいたら左右の砂を避け、花道に置いて転がす。',
+  '谷の深さが気になっても球をすくい上げない。手前の砂を越すキャリーに余裕があるか確かめ、いつものテンポで振る。',
+  '2打目の足場が傾いていたら、145Yの目安にこだわらず、次の一打を普段の振り幅で打てる平らな所へ。',
+  '長いアイアンで上りを一気に届かせようとすると力みやすい。足場が悪ければ、約100Y刻んで正面から寄せる。',
+  '上りで飛距離が短くなったら残りを測り直す。2打目は平らな所に置き、3打目にいつもの振り幅を残す。',
+  '刻んだ先が左足上がりなら、素振りでヘッドが芝に触れる位置を確認。無理に球を上げず、右手前の砂を避ける。',
+  '短い距離でも途中で緩めず、いつもの振り幅を先に決める。手前に砂があるので、グリーン中央までのキャリーを確認。',
+  '170Yで刻むと上りが残る想定。薄い芝や傾斜からピンへ直接向かうのが難しければ、砂を避けて花道に置く。',
+  '下りで転がったら残りを測り直す。左足下がりなら球をすくわず、バランスを保てる振り幅で花道へ。',
+  '2打目は上り返し。手前のバンカーを普段のキャリーで越す余裕がなければ、力まず砂の手前に刻む。',
+  '方向優先で刻んだ後は上りが残る。傾斜から長いアイアンが不安なら、左の砂を避けて右の花道につなぐ。',
+  '下りでランが伸びたら距離を測り直す。3打目で砂に近づきすぎず、平らな所からいつもの振り幅で4打目を打つ。',
+  '残りが長く足元が傾いていたら、左手前の平らな場所を狙う。右手前の砂を避け、3打目で乗せる。',
+  'グリーンとの高低差が小さくても途中は谷。球をすくわず、普段の振り幅で手前の砂を越えられるかを確認。',
+  '上りで右の木がかかるときは、無理な姿勢で低く打たない。まず横に出し、普通に構えられる所から狙う。',
+  '上りでも、球を上げようとしない。手前の砂を越す距離とグリーン奥までを現地で測り、強振が必要なら刻む。',
+  '短く外して花道の芝が薄ければ、ウェッジで上げる前にパターで転がせるかを見る。',
+  '後半は上り返す。疲れてきたら2打目は距離を欲張らず、平らな所へ。手前の砂越えが不安なら4打で乗せる。'
 ];
 let speed=1;
 function togglePlayback(){
@@ -241,7 +269,7 @@ $('pause').onclick=movie.onclick=togglePlayback;
 function updateControl(id,key,title){
   $(id).innerHTML=icon(key);$(id).setAttribute('aria-label',title);$(id).title=title;
 }
-movie.onplay=()=>updateControl('pause','pause','一時停止');
+movie.onplay=()=>{readingProfile=false;updateControl('pause','pause','一時停止')};
 movie.onpause=()=>updateControl('pause','play','再生');
 movie.addEventListener('timeupdate',()=>{
   $('seek').value=movie.currentTime;
@@ -265,8 +293,9 @@ $('expand').onclick=async()=>{
 };
 document.onfullscreenchange=()=>updateControl('expand','full',document.fullscreenElement?'全画面を終了':'全画面');
 player.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&!e.target.closest('button,input,a')){e.preventDefault();togglePlayback()}
+  if(e.code==='Space'&&!e.target.closest('button,input,a,summary')){e.preventDefault();togglePlayback()}
 });
+terrainGuide.init();
 showCards();
 window.addEventListener('hashchange',routePage);
 routePage();

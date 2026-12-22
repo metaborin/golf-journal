@@ -4,18 +4,22 @@ const cacheName=movieCacheName;
 const total=holes.reduce((sum,h)=>sum+h.size,0);
 const mb=v=>(v/1000000).toFixed(1)+' MB';
 let busy=false,controller=null,available=false,stored=new Set();
+const older=new Set();
 const hadController=Boolean(navigator.serviceWorker?.controller);
 const url=h=>new URL(videoFile(h.n),document.baseURI).href;
 function display(note=''){
   const count=stored.size;
   const remaining=holes.filter(h=>!stored.has(h.n)).reduce((sum,h)=>sum+h.size,0);
   $('progress').value=count;
-  $('removeVideos').hidden=busy||count===0;
+  $('removeVideos').hidden=busy||(!count&&!older.size);
+  $('replaceHint').hidden=!older.size;
+  $('upgradeMovies').hidden=!older.size||busy;
+  $('replaceHint').textContent=older.size?'旧版が'+older.size+'本あります。高低差付きの動画を保存すると、完了したものから順に入れ替わります。スコアとメモは残ります。':'';
   $('saveAll').hidden=!busy&&count===18;
   $('saveAll').disabled=!available;
-  $('saveAll').textContent=busy?'中断する':(count?'残りを保存':'18本を保存')+'（'+mb(remaining)+'）';
+  $('saveAll').textContent=busy?'中断する':(older.size?'新版を保存':count?'残りを保存':'18本を保存')+'（'+mb(remaining)+'）';
   $('status').textContent=note||(count===18?'保存完了。全18本を通信なしで再生できます。':count+' / 18 本を保存済み　全体 '+mb(total));
-  $('saveLabel').textContent=count===18?'保存済み':busy?'保存中 '+count+'/18':'オフライン保存';
+  $('saveLabel').textContent=count===18?'保存済み':busy?'保存中 '+count+'/18':older.size?'動画を更新':'オフライン保存';
   $('openSave').classList.toggle('complete',count===18);
   $('openSave').title='オフライン保存　'+count+' / 18本';
   $('openSave').setAttribute('aria-label',$('openSave').title);
@@ -28,9 +32,13 @@ async function check(){
   const cache=await caches.open(cacheName);
   const keys=await cache.keys();
   stored=new Set(holes.filter(h=>keys.some(k=>k.url===url(h))).map(h=>h.n));
+  older.clear();
+  for(const h of holes){
+    if(!stored.has(h.n)&&keys.some(k=>new URL(k.url).pathname===new URL(url(h)).pathname))older.add(h.n);
+  }
   display();
 }
-$('openSave').onclick=()=>{
+$('manageUpgrade').onclick=$('openSave').onclick=()=>{
   $('save').showModal();
   if(available&&!busy)check().catch(()=>display('保存領域を確認できませんでした。'));
 };
@@ -54,6 +62,7 @@ $('saveAll').onclick=async()=>{
       // Remove an older copy only after the replacement is available.
       const obsolete=(await cache.keys()).filter(k=>k.url!==url(h)&&new URL(k.url).pathname===new URL(url(h)).pathname);
       for(const k of obsolete)await cache.delete(k);
+      older.delete(h.n);
       if(controller.signal.aborted)break;
     }
     if(stored.size===18)toast('全18本を保存しました');
@@ -66,7 +75,7 @@ $('saveAll').onclick=async()=>{
 };
 $('removeVideos').onclick=async()=>{
   if(busy||!confirm('このブラウザに保存した攻略動画を削除しますか？ スコアやメモは残ります。'))return;
-  try{await caches.delete(cacheName);stored.clear();display('保存した動画を削除しました。')}
+  try{await caches.delete(cacheName);stored.clear();older.clear();display('保存した動画を削除しました。')}
   catch{display('削除できませんでした。ブラウザの設定を確認してください。')}
 };
 display('保存の準備中です…');
@@ -99,7 +108,7 @@ $('reloadApp').onclick=()=>{
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
     available=true;
     $('shellState').classList.add('ready');
-    $('shellState').textContent='手帖とスコア記録はオフラインで使えます。';
+    $('shellState').textContent='断面図・高低差一覧・スコア記録はオフラインで使えます。';
     await check();
     document.addEventListener('visibilitychange',()=>{
       if(!document.hidden&&!busy)check().catch(()=>{});
