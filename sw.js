@@ -3,11 +3,11 @@ importScripts('./course.js?v=7');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-journal-shell-';
 const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
-const shell=shellPrefix+'7';
+const shell=shellPrefix+'8';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
 const core=[...new Set([
-  './','index.html','style.css?v=7','guide.css?v=7','app.js?v=7','journal.js?v=7','offline.js?v=7','pwa.js?v=7',
+  './','index.html','style.css?v=7','guide.css?v=7','app.js?v=8','journal.js?v=7','offline.js?v=7','pwa.js?v=7',
   'course.js?v=7','library.js?v=7','terrain.js?v=7','green-map.js?v=7',
   'posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png',
   'art/apple-touch-icon.png','art/maskable-512.png','art/qr.png',

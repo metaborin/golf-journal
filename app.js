@@ -188,8 +188,18 @@ function setGuideOnly(on){
 }
 
 let movieRequest=0,requestedTime=null;
+// 読むだけの画面では動画URLを設定しない。再生かシークの操作で初めて読み込む。
+function preparePlayback(){
+  if(!player.open||!hasFilm(holes[current-1])||$('screen').classList.contains('guideOnly'))return false;
+  if(!movie.hasAttribute('src')){
+    movie.preload='metadata';
+    movie.src=videoFile(current);
+    movie.load();movie.playbackRate=speed;
+  }
+  return true;
+}
 function tryPlay(){
-  if(!movie.hasAttribute('src'))return;
+  if(!preparePlayback())return;
   movie.play().catch(e=>{
     if(e.name==='NotAllowedError')toast('動画の再生ボタンを押してください');
   });
@@ -207,8 +217,6 @@ async function loadMovie(n,play){
     if(serial!==movieRequest||!player.open)return;
     if(!stored&&!navigator.onLine){setGuideOnly(true);return}
   }
-  movie.src=videoFile(n);
-  movie.load();movie.playbackRate=speed;
   if(play&&mode==='guide')tryPlay();
 }
 window.addEventListener('online',()=>{
@@ -283,7 +291,7 @@ $('panelTabs').onclick=e=>{
 };
 player.addEventListener('click',e=>{
   const step=e.target.closest('[data-scene]');
-  if(!step||step.disabled||!movie.hasAttribute('src'))return;
+  if(!step||step.disabled||!preparePlayback())return;
   const seek=holes[current-1].starts[Number(step.dataset.scene)];
   if(!Number.isFinite(seek))return;
   displayPanel('guide');requestedTime=seek;
@@ -350,7 +358,12 @@ movie.addEventListener('timeupdate',()=>{
   $('clock').textContent=timeCode(movie.currentTime);
   $('seek').setAttribute('aria-valuetext',Math.floor(movie.currentTime)+'秒');
 });
-$('seek').oninput=()=>{movie.currentTime=Number($('seek').value)};
+$('seek').oninput=()=>{
+  if(!preparePlayback())return;
+  const target=Number($('seek').value);
+  if(movie.readyState<1)requestedTime=target;
+  else movie.currentTime=target;
+};
 $('rate').onclick=()=>{
   speed=({1:1.25,1.25:1.5,1.5:.75,.75:1})[speed];
   movie.playbackRate=speed;$('rate').textContent=speed+'×';
