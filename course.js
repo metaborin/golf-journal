@@ -19,6 +19,28 @@ const publishedCourses = [
     greenType:'ベント・1グリーン',
     grassSource:'https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007',
     profileMethod:'国土地理院の約1mメッシュのDEM1Aから5Yごとに半径約3m以内の標高の中央値を求め、主要な地点をDEM5Aでも照合しました。'
+  },
+  {
+    id:'inami',
+    name:'いなみカントリークラブフジ',
+    shortName:'いなみCC フジ',
+    location:'和歌山県 印南町',
+    region:'WAKAYAMA',
+    tee:'白',
+    teeLabel:'白ティーはRegular相当',
+    teeNote:'公式図の「Regular」を白ティー相当として使用しています。実際のティーマークと当日の表示をご確認ください。',
+    cover:'art/inami/cover.webp',
+    images:'art/inami/',
+    qr:{course:'art/inami/course-qr.png',greens:'art/inami/greens-qr.png',elevation:'art/inami/elevation-qr.png'},
+    media:'media/inami-',
+    version:1,
+    source:'https://inamicc.com/course.html',
+    sourceName:'公式コース案内 OUT',
+    sourceIn:'https://inamicc.com/coursein.html',
+    aerial:'https://maps.gsi.go.jp/#16/33.82841/135.23488/&base=seamlessphoto&ls=seamlessphoto&disp=1',
+    greenType:'ベント・1グリーン',
+    grassSource:'https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300023',
+    profileMethod:'国土地理院の標高タイル（DEM1A、約1mメッシュ）から、5Yごとに半径約3mの中央値を求めました。ティー・グリーンと210・215・220Y地点の計78地点はDEM5Aとも照合。表示距離の起点と推定したティー位置にはずれがあり得ます。'
   }
 ];
 const primaryCourse=publishedCourses[0].id;

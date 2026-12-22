@@ -1,17 +1,17 @@
 'use strict';
-importScripts('./course.js?v=7');
+importScripts('./course.js?v=9');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-journal-shell-';
 const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
-const shell=shellPrefix+'8';
+const shell=shellPrefix+'9';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
 const core=[...new Set([
-  './','index.html','style.css?v=7','guide.css?v=7','app.js?v=8','journal.js?v=7','offline.js?v=7','pwa.js?v=7',
-  'course.js?v=7','library.js?v=7','terrain.js?v=7','green-map.js?v=7',
+  './','index.html','style.css?v=7','guide.css?v=9','app.js?v=9','journal.js?v=7','offline.js?v=7','pwa.js?v=9',
+  'course.js?v=9','library.js?v=9','terrain.js?v=7','green-map.js?v=9',
   'posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png',
   'art/apple-touch-icon.png','art/maskable-512.png','art/qr.png',
-  ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c)])
+  ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c),...Object.values(c.qr||{})])
 ])];
 const paths=new Set(core.map(absolute));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -29,7 +29,9 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
     const pages=await self.clients.matchAll({type:'window'});
     // A navigation may need this worker to finish activating before it can load.
     for(const p of pages){
-      if(p.url===base+'?install=1'||p.url===base+'#install'||p.url===base+'#elevation'||p.url===base+'#greens'||p.url.startsWith(base+'#green-')||p.url.startsWith(base+'#profile-'))p.navigate(p.url).catch(()=>{});
+      const target=new URL(p.url);
+      const courseLink=target.pathname===new URL(base).pathname&&publishedCourses.some(c=>c.id===target.searchParams.get('course'));
+      if(courseLink||p.url===base+'?install=1'||p.url===base+'#install'||p.url===base+'#elevation'||p.url===base+'#greens'||p.url.startsWith(base+'#green-')||p.url.startsWith(base+'#profile-'))p.navigate(p.url).catch(()=>{});
     }
   }
 })()));

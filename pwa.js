@@ -14,6 +14,9 @@
   function inApp(){
     return appMode.matches||navigator.standalone===true||document.referrer.startsWith('android-app://');
   }
+  function qrView(){
+    return course?.qr?.[activePage]?activePage:'course';
+  }
   function render(){
     const app=inApp();
     const done=app||installed;
@@ -25,7 +28,14 @@
     $('nativeInstall').hidden=!native;
     $('nativeInstall').disabled=prompting;
     $('manualInstall').hidden=Boolean(native);
-    $('setupQR').hidden=platform!=='desktop';
+    const qr=$('setupQR');
+    qr.hidden=platform!=='desktop';
+    const page=qrView(),path=course?.qr?.[page]||'art/qr.png';
+    const label=course?.qr?course.shortName+'の'+pages[page]:'ゴルフ手帖';
+    qr.querySelector('a').href=qr.querySelector('img').src=path;
+    qr.querySelector('img').alt=label+'を開くQRコード';
+    qr.querySelector('b').textContent=course?.qr?label:'スマホで使う';
+    $('copyApp').querySelector('span').textContent=course?.qr?'このページのURLをコピー':'サイトのURLをコピー';
     $('promptStatus').textContent=app?'ホーム画面から起動できます。':installed?'インストール後、ゴルフ手帖のアイコンから開いてください。':message;
     $('promptStatus').hidden=!$('promptStatus').textContent;
     document.querySelectorAll('[data-device]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.device===selected));
@@ -40,7 +50,8 @@
     panel.querySelector('.setupBody').scrollTop=0;
   }
   $('openInstall').onclick=open;
-  $('copyApp').onclick=()=>copyText(new URL('./',document.baseURI).href);
+  $('copyApp').onclick=()=>copyText(publicCourseURL(qrView()));
+  window.addEventListener('coursechange',render);
   for(const b of document.querySelectorAll('[data-device]')){
     b.onclick=()=>{selected=b.dataset.device;message='';render()};
   }

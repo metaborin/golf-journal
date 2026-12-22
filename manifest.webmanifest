@@ -47,8 +47,8 @@
       ]
     },
     {
-      "name": "OUT・1番の攻略",
-      "url": "./#hole-01",
+      "name": "いなみのグリーン",
+      "url": "./#c/inami/greens",
       "icons": [
         {
           "src": "art/icon-192.png",
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "name": "グリーン早見表",
+      "name": "貴志川のグリーン",
       "url": "./#greens",
       "icons": [
         {

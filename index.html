@@ -9,25 +9,25 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ゴルフ手帖">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="貴志川ゴルフ倶楽部の白ティー全18ホールを攻略。グリーン図と高低差、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
-  <meta property="og:title" content="貴志川ゴルフ倶楽部の18ホール攻略｜わたしのゴルフ手帖">
+  <meta name="description" content="貴志川ゴルフ倶楽部といなみカントリークラブフジの白ティー攻略。グリーン図と高低差、冬の飛距離に合わせた動画、スコア記録と練習ノート。">
+  <meta property="og:title" content="白ティーのコース攻略｜わたしのゴルフ手帖">
   <meta property="og:description" content="各ホールの攻略動画、グリーン図、高低差をひとつに。白ティーの距離とダフリ対策も確認できます。">
   <meta property="og:image" content="https://metaborin.github.io/golf-journal/art/cover.webp">
   <meta property="og:type" content="website">
-  <title>貴志川ゴルフ倶楽部｜わたしのゴルフ手帖</title>
+  <title>わたしのゴルフ手帖｜コース別攻略</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="art/cover.webp" as="image">
   <link rel="stylesheet" href="style.css?v=7">
-  <link rel="stylesheet" href="guide.css?v=7">
-  <script src="course.js?v=7" defer></script>
-  <script src="green-map.js?v=7" defer></script>
+  <link rel="stylesheet" href="guide.css?v=9">
+  <script src="course.js?v=9" defer></script>
+  <script src="green-map.js?v=9" defer></script>
   <script src="terrain.js?v=7" defer></script>
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
   <script src="journal.js?v=7" defer></script>
-  <script src="library.js?v=7" defer></script>
-  <script src="pwa.js?v=7" defer></script>
+  <script src="library.js?v=9" defer></script>
+  <script src="pwa.js?v=9" defer></script>
   <script src="offline.js?v=7" defer></script>
 </head>
 <body>
@@ -88,7 +88,7 @@
   </div>
   <p class="guide-caption" id="cardHelp"></p>
   <div id="holeCards" class="cards"></div>
-  <noscript>動画と記録機能を利用するにはJavaScriptを有効にしてください。<a href="media/kishigawa-01.mp4">1番の動画を開く</a></noscript>
+  <noscript>動画と記録機能を利用するにはJavaScriptを有効にしてください。<a href="media/kishigawa-01.mp4">貴志川の1番を開く</a>　<a href="media/inami-01.mp4">いなみの1番を開く</a></noscript>
   <div class="end-nine"><span id="total"></span><button class="outline" id="otherNine"></button></div>
   <aside class="field"><div>
     <div class="eyebrow">FIELD NOTES</div>
@@ -101,7 +101,8 @@
     <a target="_blank" rel="noopener" href="https://metaborin.github.io/golf-practice-pwa/"><i data-icon="book"></i>わたしのゴルフ練習帳<i data-icon="ext"></i></a>
   </div></aside>
   <details class="about" id="courseInfo"><summary>距離の見方と出典</summary>
-   <p><span data-source></span>で白ティーの距離や地形を確認しました。ホール図とグリーン図は位置関係を示す独自の模式図です。縮尺は一定ではありません。表紙はイメージです。</p>
+   <p id="teeNote" hidden></p>
+   <p><span data-source></span>でティーの距離や地形を確認しました。ホール図とグリーン図は位置関係を示す独自の模式図です。縮尺は一定ではありません。表紙はイメージです。</p>
    <p>冬の1Wはランを含めて210〜220Yを想定。残り距離は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。動画の音声は日本語の合成音声です。</p>
    <p id="courseFoot"><a href="#elevation">高低差の推定方法</a>　<a href="#greens">グリーン図の見方</a></p>
   </details>
@@ -110,6 +111,7 @@
   <div class="section-title"><h1>グリーン早見表</h1><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
   <div id="greenKey">
     <div class="map-key"><span><i class="sand-swatch"></i>バンカー</span><span><i data-icon="slope"></i>下る方向</span><span>上が奥・下が手前</span></div>
+    <div class="map-key extra-key" hidden id="extraKey"><span><i class="grass-swatch"></i>芝の窪み</span><span><i class="pond-swatch"></i>池</span><span>幅 × 奥行き（Y）</span></div>
     <p class="help" id="mapCaveat"></p>
   </div>
   <div id="greenFilters" role="group" aria-label="表示するグリーンを選択"></div>
@@ -284,7 +286,7 @@
    <div class="setupQR" id="setupQR" hidden><a href="art/qr.png" target="_blank" rel="noopener"><img alt="ゴルフ手帖を開くQRコード" src="art/qr.png" width="116" height="116"></a>
     <span><b>スマホで使う</b><br>カメラで読み取り、スマホで「アプリを追加」を開いてください。</span>
    </div>
-   <button type="button" class="more" id="copyApp"><i data-icon="share"></i>サイトのURLをコピー</button>
+   <button type="button" class="more" id="copyApp"><i data-icon="share"></i><span>サイトのURLをコピー</span></button>
   </div>
   <div class="setupFoot"><b>追加が済んだら</b><p>通信できる場所でアイコンから開き、動画のあるコースでは「オフライン保存」で動画を保存できます。</p>
    <p class="help">ブラウザとアプリで保存先が分かれる場合があります。既存のスコアは「記録を書き出す」で控えを作り、必要に応じてアプリで読み込めます。</p>

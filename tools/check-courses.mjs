@@ -56,7 +56,13 @@ for(const c of courses){
     assert(g.title&&g.aim&&g.fact&&g.outline.length===3&&g.outline.every(Number.isFinite),label+' invalid green');
     assert(g.bunkers.every(b=>b.length===5&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0),label+' bunker shape');
     assert(!g.slope||['front','back','diagonal'].includes(g.slope),label+' check slope');
-    assert(!g.tiers||g.tiers===2,label+' check tiers');
+    assert(!g.tiers||[2,3].includes(g.tiers),label+' check tiers');
+    if(g.falls){
+      assert(!g.slope&&g.falls.length>0&&g.falls.every(p=>p.length===3&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=150&&p[1]>=0&&p[1]<=115),label+' slope vectors');
+    }
+    if(g.width||g.depth)assert([g.width,g.depth].every(n=>Number.isFinite(n)&&n>0),label+' dimensions');
+    if(g.grassBunkers)assert(g.grassBunkers.every(b=>b.length===5&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0),label+' grass bunkers');
+    if(g.waterSide)assert(g.waterPlay&&['front','left','beach'].includes(g.waterSide),label+' water hazard');
     assert(!/NaN|undefined|Infinity/.test(greenMap(g,h.n)),label+' SVG');
     if(h.terrain){
       const t=h.terrain;
@@ -73,6 +79,19 @@ for(const c of courses){
     assert.deepEqual(pars,[36,36]);
     assert.deepEqual(list.filter(h=>h.green.slope).map(h=>[h.n,h.green.slope]),[[2,'front'],[4,'back'],[7,'diagonal'],[17,'front']]);
     assert.deepEqual(list.filter(h=>h.green.tiers===2).map(h=>h.n),[12]);
+  }
+  if(id==='inami'){
+    assert.deepEqual(distances,[2908,2970]);
+    assert.deepEqual(pars,[36,36]);
+    assert(list.every(h=>h.green.falls?.length===4&&h.green.width&&h.green.depth&&h.terrain));
+    assert(list.every(h=>h.par===3?h.par3Cue&&!h.terrain.planY:[210,215,220].every(y=>Number.isFinite(h.terrain.heights[y/5]))));
+    assert.deepEqual(list.filter(h=>h.terrain.planY&&h.terrain.planY!==215).map(h=>[h.n,h.terrain.planY]),[[4,190],[5,185],[18,180]]);
+    assert.deepEqual(list.filter(h=>h.terrain.heights.includes(null)).map(h=>h.n),[11,16]);
+    assert.equal(list[4].green.tiers,3);
+    assert(list[12].green.falls.every(a=>Math.cos(a[2]*Math.PI/180)<0));
+    assert.deepEqual([list[14].green.width,list[14].green.depth],[68,27]);
+    assert.deepEqual(list.filter(h=>h.green.waterPlay).map(h=>h.n),[2,9,10,11,12,15,16,18]);
+    for(const name of ['course','greens','elevation'])checkMedia(c.images+name+'-qr.png');
   }
   console.log(c.name,distances.join(' + ')+' Y','PAR '+pars.join(' + '),'18 videos, 18 diagrams, '+bytes+' bytes');
 }

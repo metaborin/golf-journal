@@ -506,3 +506,25 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#bf5313
  #player[data-mode=terrain] .elev-result{margin:5px 0}
  #player.no-video{height:auto;max-height:100dvh}
 }
+
+/* Dimensions and hazards on greens with a detailed guide. */
+.hero h1.long-name{text-shadow:0 2px 6px #032318b0,0 1px 20px #103b2b45}
+@media(min-width:701px){
+ .hero:has(.long-name):after{background:linear-gradient(90deg,#042b22df,#0a3328a3 36%,#0a332864 61%,#0a332812 81%)}
+}
+.cards:not(.rows) .card-title,.cards:not(.rows) .green-shortcut span{text-wrap:balance}
+.extra-key{margin-top:7px}
+.grass-swatch,.pond-swatch{display:inline-block;width:15px;height:12px;border-radius:52% 45% 60% 50%;border:1.5px solid #547c23;background:#b2d45f;transform:rotate(-20deg)}
+.pond-swatch{background:#90cce3;border-color:#3e879a;transform:rotate(15deg)}
+.green-measure{color:#21573e;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.5;font-size:14px}
+#greenPanel>.green-measure{margin:10px 0 0;font-size:16px}
+#greenPanel>.green-measure+.map-area{margin-top:7px}
+#flagSummary:empty{display:none}
+@media(max-width:700px){
+ .hero h1.long-name{font-size:clamp(17px,5.7vw,32px);letter-spacing:.005em;max-width:100%}
+}
+@media(max-width:355px){.green-copy .green-measure{font-size:13px}}
+@media(max-height:480px) and (orientation:landscape){
+ #player[data-mode=green] #greenPanel>.green-measure+.map-area{margin-top:0}
+ #greenPanel>.green-measure{margin:5px 0}
+}
