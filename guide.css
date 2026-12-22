@@ -512,7 +512,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#bf5313
 @media(min-width:701px){
  .hero:has(.long-name):after{background:linear-gradient(90deg,#042b22df,#0a3328a3 36%,#0a332864 61%,#0a332812 81%)}
 }
-.cards:not(.rows) .card-title,.cards:not(.rows) .green-shortcut span{text-wrap:balance}
+.card-title,.green-shortcut span,.green-copy b,#movieTitle,.course-option strong{text-wrap:balance}
 .extra-key{margin-top:5px}
 .sheet-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:33px;color:var(--pine);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .sheet-link svg{width:16px;height:16px}
