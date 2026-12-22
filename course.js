@@ -31,6 +31,7 @@ const publishedCourses = [
     teeNote:'公式図の「Regular」を白ティー相当として使用しています。実際のティーマークと当日の表示をご確認ください。',
     cover:'art/inami/cover.webp',
     images:'art/inami/',
+    sheets:{greens:'art/inami/greens.pdf',elevation:'art/inami/elevation.pdf'},
     qr:{course:'art/inami/course-qr.png',greens:'art/inami/greens-qr.png',elevation:'art/inami/elevation-qr.png'},
     media:'media/inami-',
     version:1,

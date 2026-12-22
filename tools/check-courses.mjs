@@ -41,6 +41,12 @@ for(const c of courses){
   prefixes.add(c.media);
   assert(Number.isInteger(c.version)&&c.version>0,id+' invalid version');
   checkMedia(c.cover);
+  for(const target of Object.values(c.qr||{}))checkMedia(target);
+  for(const target of Object.values(c.sheets||{})){
+    checkMedia(target);
+    const pdf=readFileSync(file(target));
+    assert(pdf.subarray(0,5).equals(Buffer.from('%PDF-'))&&pdf.includes('%%EOF'),target+' invalid PDF');
+  }
   const list=JSON.parse(read(guideFile(c)));
   assert.equal(list.length,18,id);
   const distances=[0,0],pars=[0,0];

@@ -47,6 +47,12 @@ const libraryUI=(()=>{
     $('reliefOverview').hidden=$('greenToTerrain').hidden=!c.hasTerrain;
     $('courseFoot').querySelector('a').hidden=!c.hasTerrain;
     $('courseInfo').hidden=own;
+    $('paperLinks').hidden=!c.sheets;
+    document.querySelectorAll('[data-sheet]').forEach(a=>{
+      const path=c.sheets?.[a.dataset.sheet];
+      a.hidden=!path;
+      if(path)a.href=path;else a.removeAttribute('href');
+    });
     $('official').hidden=!c.source;
     if(c.source)$('official').href=c.source;
     const source=resource(c.source,c.sourceName)+(c.sourceIn?'・'+resource(c.sourceIn,'IN'):'');

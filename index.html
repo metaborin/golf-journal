@@ -20,13 +20,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="art/cover.webp" as="image">
   <link rel="stylesheet" href="style.css?v=7">
-  <link rel="stylesheet" href="guide.css?v=9">
-  <script src="course.js?v=9" defer></script>
+  <link rel="stylesheet" href="guide.css?v=10">
+  <script src="course.js?v=10" defer></script>
   <script src="green-map.js?v=9" defer></script>
   <script src="terrain.js?v=7" defer></script>
   <script src="app.js?v=9" defer></script>
   <script src="journal.js?v=7" defer></script>
-  <script src="library.js?v=9" defer></script>
+  <script src="library.js?v=10" defer></script>
   <script src="pwa.js?v=9" defer></script>
   <script src="offline.js?v=7" defer></script>
 </head>
@@ -104,6 +104,7 @@
    <p id="teeNote" hidden></p>
    <p><span data-source></span>でティーの距離や地形を確認しました。ホール図とグリーン図は位置関係を示す独自の模式図です。縮尺は一定ではありません。表紙はイメージです。</p>
    <p>冬の1Wはランを含めて210〜220Yを想定。残り距離は表示距離から引いた概算です。池や谷、砂を越す判断にはキャリーを使い、当日のティー位置・風・高低差・ピン位置、現地の案内を優先してください。動画の音声は日本語の合成音声です。</p>
+   <p id="paperLinks" hidden>印刷用の早見表（各A4・2ページ）<br><a data-sheet="greens" target="_blank" rel="noopener">グリーンと攻め方（PDF）</a>　<a data-sheet="elevation" target="_blank" rel="noopener">高低差と残り距離（PDF）</a></p>
    <p id="courseFoot"><a href="#elevation">高低差の推定方法</a>　<a href="#greens">グリーン図の見方</a></p>
   </details>
  </section>
@@ -111,7 +112,7 @@
   <div class="section-title"><h1>グリーン早見表</h1><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
   <div id="greenKey">
     <div class="map-key"><span><i class="sand-swatch"></i>バンカー</span><span><i data-icon="slope"></i>下る方向</span><span>上が奥・下が手前</span></div>
-    <div class="map-key extra-key" hidden id="extraKey"><span><i class="grass-swatch"></i>芝の窪み</span><span><i class="pond-swatch"></i>池</span><span>幅 × 奥行き（Y）</span></div>
+    <div class="map-key extra-key" hidden id="extraKey"><span><i class="grass-swatch"></i>芝の窪み</span><span><i class="pond-swatch"></i>池</span><a class="sheet-link" data-sheet="greens" target="_blank" rel="noopener" aria-label="グリーンと攻め方を印刷用PDFで開く"><i data-icon="down"></i>印刷用PDF</a></div>
     <p class="help" id="mapCaveat"></p>
   </div>
   <div id="greenFilters" role="group" aria-label="表示するグリーンを選択"></div>
@@ -123,7 +124,7 @@
   <div class="section-title"><h1>全18ホールの高低差</h1><button class="choose-number" data-choose aria-haspopup="dialog"><i data-icon="number"></i>番号で開く</button></div>
   <p class="relief-intro">ホールを選ぶと断面図が開きます。上り・下りはグリーン中央までの推定値です。</p>
   <div id="compareDrive"></div>
-  <p class="relief-key"><span class="rise">＋ 上り</span><span class="fall">− 下り</span><span><span id="flagSummary"></span></span></p>
+  <p class="relief-key"><span class="rise">＋ 上り</span><span class="fall">− 下り</span><span><span id="flagSummary"></span></span><a class="sheet-link" data-sheet="elevation" target="_blank" rel="noopener" aria-label="高低差と残り距離を印刷用PDFで開く"><i data-icon="down"></i>印刷用PDF</a></p>
   <div id="terrainTables"></div>
   <p class="help">残り距離は白ティーの表示距離から想定飛距離を引いた目安です。パー5の高低差はグリーンまでの残り区間全体を示します。パー3は全体のみ表示します。</p>
   <details class="about" id="terrainSources">

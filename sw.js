@@ -1,17 +1,17 @@
 'use strict';
-importScripts('./course.js?v=9');
+importScripts('./course.js?v=10');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-journal-shell-';
 const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
-const shell=shellPrefix+'9';
+const shell=shellPrefix+'10';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
 const core=[...new Set([
-  './','index.html','style.css?v=7','guide.css?v=9','app.js?v=9','journal.js?v=7','offline.js?v=7','pwa.js?v=9',
-  'course.js?v=9','library.js?v=9','terrain.js?v=7','green-map.js?v=9',
+  './','index.html','style.css?v=7','guide.css?v=10','app.js?v=9','journal.js?v=7','offline.js?v=7','pwa.js?v=9',
+  'course.js?v=10','library.js?v=10','terrain.js?v=7','green-map.js?v=9',
   'posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png',
   'art/apple-touch-icon.png','art/maskable-512.png','art/qr.png',
-  ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c),...Object.values(c.qr||{})])
+  ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c),...Object.values(c.qr||{}),...Object.values(c.sheets||{})])
 ])];
 const paths=new Set(core.map(absolute));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -56,7 +56,8 @@ async function serveVideo(request){
 }
 async function serveStatic(request){
   const cache=await caches.open(shell);
-  const key=request.mode==='navigate'?absolute('./'):request.url;
+  // A PDF or QR opened directly must keep its own cached content and MIME type.
+  const key=request.mode==='navigate'&&!paths.has(request.url)?absolute('./'):request.url;
   const hit=await cache.match(key);
   if(hit&&!key.endsWith('posts.json'))return hit;
   try{

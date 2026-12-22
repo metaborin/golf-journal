@@ -34,6 +34,7 @@
 
 [公式OUT](https://inamicc.com/course.html)・[公式IN](https://inamicc.com/coursein.html)のRegularを白ティー相当とし、OUT 2,908Y、IN 2,970Y、計5,878Y、PAR 72で作成しました。ティーマーク、ピン位置、風や現地の掲示を優先してください。表紙はAIで作成したイメージです。
 
+- 印刷する場合は、[グリーンと攻め方](https://metaborin.github.io/golf-journal/art/inami/greens.pdf)と[高低差と残り距離](https://metaborin.github.io/golf-journal/art/inami/elevation.pdf)のPDFを使えます。どちらもA4でOUT・IN各1ページ。ホール番号やグリーン図を押すと、該当ホールのサイトを開きます。
 - 各ホールの動画は日本語の合成音声と字幕付きで40〜46秒。全18本で約12分58秒、約61.2MBです。「動画保存」からいなみの分だけ保存できます。
 - [高低差一覧](https://metaborin.github.io/golf-journal/?course=inami&view=elevation)で1打目の総距離を210・215・220Yから選択できます。ホール別断面図では120〜260Yを5Y刻みで試せます。動画で刻む想定の4番は190Y、5番は185Y、18番は180Yのボタンもあります。池や谷を越える判断にはキャリーを使います。
 - [17番](https://metaborin.github.io/golf-journal/?course=inami&view=profile-17)は白ティー候補から約34mの打ち下ろしですが、215Y地点からは約8mの打ち上げです。そこから残り約218Y。長いアイアンで無理をせず、約120Y刻んで次に約98Y残す案です。
