@@ -66,6 +66,14 @@ for(const c of courses){
     if(g.falls){
       assert(!g.slope&&g.falls.length>0&&g.falls.every(p=>p.length===3&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=150&&p[1]>=0&&p[1]<=115),label+' slope vectors');
     }
+    if(g.estimated){
+      assert(c.greenSurvey?.provider&&c.greenSurvey?.imagery&&c.greenSurvey?.method&&c.greenSurvey?.label,label+' missing green sources');
+      assert(g.width&&g.depth&&(g.slope||g.falls?.length),label+' incomplete green estimate');
+    }
+    if(g.rim){
+      assert(g.rim.length>=4&&g.rim.every(p=>p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)),label+' footprint');
+      assert(Math.abs(g.outline[0]/g.outline[1]-g.width/g.depth)<.02,label+' green proportions');
+    }
     if(g.width||g.depth)assert([g.width,g.depth].every(n=>Number.isFinite(n)&&n>0),label+' dimensions');
     if(g.grassBunkers)assert(g.grassBunkers.every(b=>b.length===5&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0),label+' grass bunkers');
     if(g.waterSide)assert(g.waterPlay&&['front','left','beach'].includes(g.waterSide),label+' water hazard');
@@ -82,6 +90,11 @@ for(const c of courses){
   }
   if(id==='kishigawa'){
     assert.deepEqual(distances,[2945,3152]);
+    assert(list.every(h=>h.green.estimated===true&&h.green.rim&&h.terrain));
+    assert.equal(list.filter(h=>h.green.falls?.length>=3).length,14);
+    assert.deepEqual([list[15].green.width,list[15].green.depth],[36,19]);
+    assert(list[8].green.falls.every(a=>a[2]>90&&a[2]<180));
+    assert(c.sheets?.greens&&c.sheets?.elevation);
     assert.deepEqual(pars,[36,36]);
     assert.deepEqual(list.filter(h=>h.green.slope).map(h=>[h.n,h.green.slope]),[[2,'front'],[4,'back'],[7,'diagonal'],[17,'front']]);
     assert.deepEqual(list.filter(h=>h.green.tiers===2).map(h=>h.n),[12]);
@@ -89,7 +102,7 @@ for(const c of courses){
   if(id==='inami'){
     assert.deepEqual(distances,[2908,2970]);
     assert.deepEqual(pars,[36,36]);
-    assert(list.every(h=>h.green.falls?.length===4&&h.green.width&&h.green.depth&&h.terrain));
+    assert(list.every(h=>!h.green.estimated&&h.green.falls?.length===4&&h.green.width&&h.green.depth&&h.terrain));
     assert(list.every(h=>h.par===3?h.par3Cue&&!h.terrain.planY:[210,215,220].every(y=>Number.isFinite(h.terrain.heights[y/5]))));
     assert.deepEqual(list.filter(h=>h.terrain.planY&&h.terrain.planY!==215).map(h=>[h.n,h.terrain.planY]),[[4,190],[5,185],[18,180]]);
     assert.deepEqual(list.filter(h=>h.terrain.heights.includes(null)).map(h=>h.n),[11,16]);

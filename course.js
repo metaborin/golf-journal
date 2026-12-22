@@ -12,7 +12,15 @@ const publishedCourses = [
     cover:'art/cover.webp',
     images:'art/',
     media:'media/kishigawa-',
-    version:7,
+    version:8,
+    sheets:{greens:'art/kishigawa/greens.pdf',elevation:'art/kishigawa/elevation.pdf'},
+    qr:{course:'art/kishigawa/course-qr.png',greens:'art/kishigawa/greens-qr.png',elevation:'art/kishigawa/elevation-qr.png'},
+    greenSurvey:{
+      provider:'PGM',
+      imagery:'https://maps.gsi.go.jp/#17/34.23326/135.30304/&base=std&ls=std%7Cnendophoto2021&disp=11',
+      label:'2021年度の空中写真',
+      method:'グリーンに向かって打つ方向を基準に、前後の長さを奥行き、左右の最大の広がりを幅としました。周囲のカラーは除きました。グリーンを狙う角度や芝の境目で誤差が生じます。傾斜は、縁を除いた面を左右・前後の4区画に分け、各区画で標高（DEM1A）が低くなる向きを推定。全体の傾きはDEM5Aでも照合しました。'
+    },
     source:'https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout',
     sourceName:'PGM公式コースガイド',
     aerial:'https://maps.gsi.go.jp/#16/34.23326/135.30304/&base=seamlessphoto&ls=seamlessphoto&disp=1',

@@ -514,6 +514,17 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#bf5313
 }
 .card-title,.green-shortcut span,.green-copy b,#movieTitle,.course-option strong{text-wrap:balance}
 .extra-key{margin-top:5px}
+.survey-key{font-weight:700;color:#194a35}
+#surveyInfo{margin:-5px 0 14px;font-size:14px;color:#22543a}
+#surveyInfo summary{width:fit-content;cursor:pointer;font-weight:650;padding:4px 0}
+#surveyInfo .help{margin:4px 0 12px;line-height:1.7}
+#surveyInfo a{text-decoration:underline;text-underline-offset:3px}
+.green-head em.estimated{color:#164961;background:#dfedf3}
+.green-head em{white-space:nowrap}
+@media(max-width:360px){
+  .green-head{gap:6px;font-size:13px}
+  .green-head em{font-size:12px;padding:3px 5px}
+}
 .sheet-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:33px;color:var(--pine);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .sheet-link svg{width:16px;height:16px}
 @media(max-width:355px){.sheet-link{font-size:13px}}

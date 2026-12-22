@@ -1,14 +1,14 @@
 'use strict';
-importScripts('./course.js?v=10');
+importScripts('./course.js?v=12');
 // このサイト専用のキャッシュ。他のGitHub Pagesプロジェクトには触れない。
 const shellPrefix='mgj-journal-shell-';
 const ownShell=n=>n.startsWith(shellPrefix)||n.startsWith('mgj-kishigawa-shell-');
-const shell=shellPrefix+'11';
+const shell=shellPrefix+'12';
 const base=self.registration.scope;
 const absolute=s=>new URL(s,base).href;
 const core=[...new Set([
-  './','index.html','style.css?v=7','guide.css?v=11','app.js?v=9','journal.js?v=7','offline.js?v=7','pwa.js?v=9',
-  'course.js?v=10','library.js?v=10','terrain.js?v=7','green-map.js?v=9',
+  './','index.html','style.css?v=7','guide.css?v=12','app.js?v=12','journal.js?v=7','offline.js?v=7','pwa.js?v=9',
+  'course.js?v=12','library.js?v=12','terrain.js?v=7','green-map.js?v=12',
   'posts.json','manifest.webmanifest','mark.svg','art/icon-192.png','art/icon-512.png',
   'art/apple-touch-icon.png','art/maskable-512.png','art/qr.png',
   ...publishedCourses.flatMap(c=>[guideFile(c),c.cover,...courseAssets(c),...Object.values(c.qr||{}),...Object.values(c.sheets||{})])

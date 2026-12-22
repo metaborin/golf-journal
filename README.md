@@ -11,7 +11,11 @@
 | :---: | :---: | :---: |
 | [<img src="art/inami/course-qr.png" width="150" alt="いなみの攻略QR">](https://metaborin.github.io/golf-journal/?course=inami) | [<img src="art/inami/greens-qr.png" width="150" alt="いなみのグリーンQR">](https://metaborin.github.io/golf-journal/?course=inami&view=greens) | [<img src="art/inami/elevation-qr.png" width="150" alt="いなみの高低差QR">](https://metaborin.github.io/golf-journal/?course=inami&view=elevation) |
 
-[ゴルフ手帖のQRコード](art/qr.png) · [貴志川のグリーン早見表のQRコード](art/greens-qr.png)
+| 貴志川の攻略 | 貴志川のグリーン | 貴志川の高低差 |
+| --- | --- | --- |
+| [<img src="art/kishigawa/course-qr.png" width="150" alt="貴志川の攻略QR">](https://metaborin.github.io/golf-journal/?course=kishigawa) | [<img src="art/kishigawa/greens-qr.png" width="150" alt="貴志川のグリーンQR">](https://metaborin.github.io/golf-journal/?course=kishigawa&view=greens) | [<img src="art/kishigawa/elevation-qr.png" width="150" alt="貴志川の高低差QR">](https://metaborin.github.io/golf-journal/?course=kishigawa&view=elevation) |
+
+[ゴルフ手帖のQRコード](art/qr.png) · [貴志川のグリーン早見表の旧QRコード](art/greens-qr.png)
 
 ## ラウンドでの使い方
 
@@ -47,15 +51,17 @@
 
 - [PGM公式ガイド](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)でヤード、パー、HDCP、地形と注意点を確認しました。
 - 表紙はAIで作成したイメージイラストです。動画は独自に描いた縮尺不同の模式図です。現地のティー、ピン位置、OB境界、案内を優先してください。残り距離は概算です。谷などを越える際はキャリーを確認してください。
-- 高低差、ダフリ対策、グリーンの解説を含む動画は1本約43〜50秒。全18本で約14分、約63MBです。保存した動画は「オフライン保存」の画面から削除できます。
+- 高低差、ダフリ対策、グリーンの解説を含む動画は1本約47〜55秒。全18本で約15分16秒、約65.1MBです。保存した動画は「オフライン保存」の画面から削除できます。
 - [既存の練習帳](https://metaborin.github.io/golf-practice-pwa/)へはトップとゴルフノートから移動できます。
 
 ### 貴志川のグリーンと寄せ方
 
-[早見表](https://metaborin.github.io/golf-journal/#greens)は全18H、OUT、IN、傾斜・二段で絞り込めます。上が奥、下が手前、砂色がバンカーです。[PGMのホール別案内](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)を基に、確認できた特徴と個人向けの狙い方を分けています。芝の情報は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007)を参照しました。
+[早見表](https://metaborin.github.io/golf-journal/#greens)は「全18H」「OUT」「IN」「公式の特徴」で絞り込めます。上が奥、下が手前、砂色がバンカーです。[PGMのホール別案内](https://booking.pacificgolf.co.jp/?cc_id=94&p=guide.course_layout)を基に、確認できた特徴と個人向けの狙い方を分けています。芝の情報は[楽天GORA](https://booking.gora.golf.rakuten.co.jp/guide/course_info/disp/c_id/300007)を参照しました。
 
-- 下り方向を確認できた[2番](https://metaborin.github.io/golf-journal/#green-02)・[4番](https://metaborin.github.io/golf-journal/#green-04)・[7番](https://metaborin.github.io/golf-journal/#green-07)・[17番](https://metaborin.github.io/golf-journal/#green-17)に矢印を入れました。矢印のないグリーンにも起伏はあります。
-- [12番](https://metaborin.github.io/golf-journal/#green-12)は二段です。段の境界、傾斜率、当日のピン位置と速さは現地で確認してください。図の幅や奥行きから距離を測ることはできません。
+- 全18面に幅・奥行きと下り方向を表示します。2・4・7・17番の下りと[12番](https://metaborin.github.io/golf-journal/#green-12)の二段はPGMの案内に基づいています。4番は打ち上げた先で奥へ下ります。
+- すべての寸法と輪郭は[国土地理院の2021年度空中写真](https://maps.gsi.go.jp/#17/34.23326/135.30304/&base=std&ls=std%7Cnendophoto2021&disp=11)から推定しました。周囲のカラーを除き、最終アプローチ方向の前後の長さを奥行き、直角方向の広がりを幅としてヤード単位で丸めています。見る角度や芝の境目によって誤差があります。
+- 残る14面は[地理院タイル](https://maps.gsi.go.jp/development/ichiran.html)の標高データを加工した推定です。グリーンの縁から約2.5Y内側の点を使い、左右・前後の4区画に少し重なりを持たせて平面を当てはめました。範囲を変えると方向がぶれる区画や、傾きの小さい区画は矢印を省いています。面全体の傾きはDEM5Aとも照合しました。段の境界、パットの曲がり、ピン位置や速さは現地で確認してください。
+- [グリーンと攻め方のPDF](art/kishigawa/greens.pdf)と[高低差と残り距離のPDF](art/kishigawa/elevation.pdf)はA4でOUT・IN各1ページです。図や番号を押すと該当ホールを開けます。
 
 ### 貴志川の高低差と断面図
 

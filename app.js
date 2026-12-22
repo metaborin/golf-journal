@@ -97,7 +97,7 @@ function showCards(){
       <span class="card-text"><span class="card-top">${meta}${h.terrain?terrainGuide.card(h):''}</span>
       <span class="card-title">${escapeText(h.name)}</span><span class="rowplan">${escapeText(h.plan)}</span></span>
      </button>
-     ${green?`<button class="green-shortcut" data-green="${h.n}" aria-label="${h.n}番 グリーン図　${escapeText(green.title)}">${icon('green')}<span>${escapeText(green.title)}</span>${icon('next')}</button>`:''}
+     ${green?`<button class="green-shortcut" data-green="${h.n}" aria-label="${h.n}番 グリーン図　${escapeText(green.title)} ${dimensions(green)} ${slopeNote(green)}">${icon('green')}<span>${escapeText(green.title)}${green.estimated&&!green.slope?'（推定）':''}</span>${icon('next')}</button>`:''}
     </article>`;
   }).join('');
   $('total').textContent=section+'　'+yardsText(list)+' Y　PAR '+parText(list);
@@ -125,14 +125,19 @@ $('playIn').onclick=()=>openHole(10,true);
 
 let greenFilter='all';
 function dimensions(g){
-  return g?.width&&g?.depth?'幅 '+g.width+'Y × 奥行き '+g.depth+'Y':'';
+  const approx=g?.estimated?'約':'';
+  return g?.width&&g?.depth?'幅 '+approx+g.width+'Y × 奥行き '+approx+g.depth+'Y':'';
+}
+function slopeNote(g){
+  if(g?.estimated)return g.slope?'下り（公式）':'下り（推定）';
+  return '';
 }
 function mapKey(g){
   const items=[
     (g.bunkers.length||g.waterSide==='beach')&&'<i class="sand-swatch"></i>バンカー',
     g.grassBunkers?.length&&'<i class="grass-swatch"></i>芝の窪み',
     g.waterSide&&'<i class="pond-swatch"></i>池',
-    (g.slope||g.falls?.length)&&icon('slope')+'下る方向',
+    (g.slope||g.falls?.length)&&icon('slope')+(slopeNote(g)||'下る方向'),
     '縮尺不同'
   ];
   return '<div class="map-key">'+items.filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>';
@@ -141,7 +146,7 @@ function showGreens(){
   const personal=course.personal;
   const groups=[
     ['all','全18H',holes],['out','OUT',holes.slice(0,9)],['in','IN',holes.slice(9)],
-    ['slope','傾斜・二段',holes.filter(h=>!h.green?.falls&&(h.green?.slope||h.green?.tiers))],
+    ['slope',course.greenSurvey?'公式の特徴':'傾斜・二段',holes.filter(h=>h.green?.slope||h.green?.tiers===2)],
     ['water','池・水路',holes.filter(h=>h.green?.waterPlay)]
   ];
   const views=groups.filter(([, ,rows])=>rows.length);
@@ -151,9 +156,9 @@ function showGreens(){
   $('greenFilters').innerHTML=views.map(([v,label])=>`<button type="button" data-filter="${v}" aria-pressed="${greenFilter===v}">${label}</button>`).join('');
   $('greenCards').innerHTML=list.map(h=>{
     const g=h.green,note=notebook.greenText(h.n);
-    const b=g?.tiers===3?'三段':g?.tiers===2?'二段':g?.waterPlay?'池・水路':g?.slope?'傾斜':'';
-    return `<button class="green-row" data-green="${h.n}" aria-label="${h.n}番のグリーンを開く　${escapeText(g?.title||note)} ${dimensions(g)}">
-      <span class="green-head"><strong>${num(h.n)}</strong><span>${specs(h)}</span>${b?'<em>'+b+'</em>':''}${icon('next')}</span>
+    const b=g?.estimated?slopeNote(g):g?.tiers===3?'三段':g?.tiers===2?'二段':g?.waterPlay?'池・水路':g?.slope?'傾斜':'';
+    return `<button class="green-row" data-green="${h.n}" aria-label="${h.n}番のグリーンを開く　${escapeText(g?.title||note)} ${dimensions(g)} ${slopeNote(g)}">
+      <span class="green-head"><strong>${num(h.n)}</strong><span>${specs(h)}</span>${b?'<em'+(g?.estimated&&!g.slope?' class="estimated"':'')+'>'+b+'</em>':''}${icon('next')}</span>
       ${g?`${greenMap(g,h.n,true)}<span class="green-copy"><b>${escapeText(g.title)}</b>${dimensions(g)?'<small class="green-measure">'+dimensions(g)+'</small>':''}<span>${escapeText(g.aim)}</span></span>`:''}
       ${note||personal?`<span class="green-note">${escapeText(note||'メモを追加')}</span>`:''}
     </button>`;
@@ -178,7 +183,7 @@ function greenPanel(h){
     <div class="takeaway"><div class="tip-top"><strong>狙い方</strong>${h.starts?.[6]!=null?'<button type="button" class="scene-link" data-scene="6">'+icon('play')+'解説を再生</button>':''}</div><p>${escapeText(g.aim)}</p></div>`:'')+
     `<label class="stack observation">グリーンメモ <small>この端末に自動保存</small>
        <textarea maxlength="300" id="observation" rows="2" placeholder="当日のピン位置、転がり、次に狙いたい所"></textarea></label>`+
-    (g?`<p class="help">${g.slope||g.falls?.length?'矢印は大まかな下り方向です。':'矢印のないグリーンにも起伏があります。'}当日のピン位置と傾斜は現地で確認してください。</p>`:'');
+    (g?`<p class="help">${g.estimated?'幅・奥行きは国土地理院の空中写真から推定。'+(g.slope?'矢印は公式案内に基づく下り方向です。':'矢印は標高から推定した下りの目安です。'):g.slope||g.falls?.length?'矢印は大まかな下り方向です。':'矢印のないグリーンにも起伏があります。'}当日のピン位置と傾斜は現地で確認してください。</p>`:'');
   $('observation').value=notebook.greenText(h.n);
   if(!g)$('observation').rows=4;
   $('observation').oninput=e=>notebook.setGreenText(h.n,e.target.value);
@@ -337,7 +342,7 @@ $('next').onclick=()=>{
 };
 function publicCourseURL(view){
   const destination=new URL('./',document.baseURI);
-  if(course&&!course.personal&&course.id!==primaryCourse){
+  if(course&&!course.personal){
     destination.searchParams.set('course',course.id);
     if(view!=='course')destination.searchParams.set('view',view);
   }

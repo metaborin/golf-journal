@@ -62,11 +62,26 @@ const libraryUI=(()=>{
     const flagged=holes.filter(h=>h.terrain?.flagged).map(h=>h.n);
     $('flagSummary').textContent=flagged.length?'※ '+flagged.join('・')+'番は推定位置に注意':'';
     const slopes=holes.filter(h=>h.green?.slope).map(h=>h.n);
-    const detailed=holes.some(h=>h.green?.falls);
-    $('extraKey').hidden=!detailed;
-    $('mapCaveat').textContent=detailed?'矢印は各部の大まかな下り方向です。図を押すと拡大できます。「池・水路」には途中に水があるホールも含みます。':'矢印は方向を確認できた'+(slopes.length?slopes.join('・')+'番':'ホール')+'のみ。矢印がなくても起伏はあります。図を押すと拡大できます。';
+    const tiers=holes.filter(h=>h.green?.tiers===2).map(h=>h.n);
+    const survey=c.greenSurvey;
+    const detailed=holes.some(h=>h.green?.falls&&!h.green?.estimated);
+    const hazards=holes.some(h=>h.green?.grassBunkers?.length||h.green?.waterSide);
+    $('extraKey').hidden=!(hazards||survey||c.sheets?.greens);
+    $('extraKey').querySelectorAll('[data-hazard-key]').forEach(el=>el.hidden=!hazards);
+    $('surveyKey').hidden=$('surveyInfo').hidden=!survey;
+    $('surveyInfo').open=false;
+    $('surveySource').innerHTML=survey?
+      '寸法と輪郭は国土地理院の'+resource(survey.imagery,survey.label)+'から推定。'+escapeText(survey.method)+
+      ' 矢印のない部分にも起伏があります。細かな曲がりや段の境目は現地でご確認ください。<br>出典　'+
+      source+'・'+resource('https://maps.gsi.go.jp/development/ichiran.html','地理院タイル')+'（空中写真・'+
+      resource('https://maps.gsi.go.jp/development/hyokochi.html','標高タイル')+'を加工）':'';
+    $('mapCaveat').textContent=survey?
+      [slopes.length&&slopes.join('・')+'番の下り',tiers.length&&tiers.join('・')+'番の二段'].filter(Boolean).join('と')+
+      'は'+survey.provider+'の案内です。ほかの下りは標高から推定しました。図を押すと拡大できます。':
+      detailed?'矢印は各部の大まかな下り方向です。図を押すと拡大できます。「池・水路」には途中に水があるホールも含みます。':
+      '矢印は方向を確認できた'+(slopes.length?slopes.join('・')+'番':'ホール')+'のみ。矢印がなくても起伏はあります。図を押すと拡大できます。';
     const grassLink=c.grassSource?'（'+resource(c.grassSource,c.grassSourceName||'楽天GORA')+'）':'';
-    $('greenDetailSource').innerHTML=source+'を基にした模式図です。'+(detailed?'幅・奥行きは公式図の表示値です。':'')+(c.greenType?'芝は'+escapeText(c.greenType)+grassLink+'。':'')+'ピン位置や速さ、細かな傾斜は当日ご確認ください。';
+    $('greenDetailSource').innerHTML=source+'を基にした模式図です。'+(survey?'幅と奥行きは空中写真からの推定値です。':detailed?'幅・奥行きは公式図の表示値です。':'')+(c.greenType?'芝は'+escapeText(c.greenType)+grassLink+'。':'')+'ピン位置や速さ、細かな傾斜は当日ご確認ください。';
     $('greens').querySelector('h1').textContent=own?'グリーンメモ':'グリーン早見表';
     $('openSave').hidden=own;
     $('downloadName').textContent=c.name;
