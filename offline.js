@@ -14,7 +14,7 @@ function display(note=''){
   $('removeVideos').hidden=busy||(!count&&!older.size);
   $('replaceHint').hidden=!older.size;
   $('upgradeMovies').hidden=!older.size||busy;
-  $('replaceHint').textContent=older.size?'旧版が'+older.size+'本あります。高低差付きの動画を保存すると、完了したものから順に入れ替わります。スコアとメモは残ります。':'';
+  $('replaceHint').textContent=older.size?'旧版が'+older.size+'本あります。「新版を保存」で更新分だけを入れ替えます。スコアとメモは残ります。':'';
   $('saveAll').hidden=!busy&&count===18;
   $('saveAll').disabled=!available;
   $('saveAll').textContent=busy?'中断する':(older.size?'新版を保存':count?'残りを保存':'18本を保存')+'（'+mb(remaining)+'）';

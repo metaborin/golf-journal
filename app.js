@@ -63,7 +63,7 @@ function showCards(){
   const box=$('holeCards');
   box.innerHTML=list.map(h=>`
     <button class="hole" data-n="${h.n}" aria-label="${h.n}番の動画を再生　パー${h.par}　${h.yards}ヤード　${h.name}　${terrainGuide.label(h)}">
-     <span class="thumb"><img alt="" src="art/h${num(h.n)}.webp" width="720" height="405" loading="${h.n%9>3?'lazy':'eager'}">
+     <span class="thumb"><img alt="" src="art/h${num(h.n)}.webp?v=6" width="720" height="405" loading="${h.n%9>3?'lazy':'eager'}">
      <span class="no">${num(h.n)}</span><span class="play">${icon('play')}</span>
      <span class="duration">0:${num(Math.round(h.duration))}</span></span>
      <span class="card-text"><span class="card-meta"><span class="index">H${num(h.n)}</span>PAR ${h.par}<i></i>${h.yards} Y</span>
@@ -151,7 +151,7 @@ function openHole(n,continuous=false,play=true,route=false,showTerrain=false){
   $('next').innerHTML=n===18?'一覧へ':(n+1)+'番へ'+icon('next');
   $('direct').href=videoFile(n);$('direct').download='kishigawa-'+num(n)+'.mp4';
   movie.pause();
-  movie.poster='art/p'+num(n)+'.webp?v=4';
+  movie.poster='art/p'+num(n)+'.webp?v=6';
   movie.setAttribute('aria-label',n+'番 '+h.name+'　日本語音声・字幕付き');
   loadMovie(n,play);
   document.querySelector('.playerScroll').scrollTop=0;
